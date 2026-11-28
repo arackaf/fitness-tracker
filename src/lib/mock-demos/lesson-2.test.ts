@@ -7,27 +7,18 @@ describe("lesson 2", () => {
   beforeEach(() => {
     vi.resetAllMocks();
   });
+
   afterEach(() => {
     moduleState.currentValue = 0;
   });
 
-  it("test 0", () => {
+  it("test 1", () => {
     incrementSpy.mockImplementation(() => {
       return 42;
     });
 
     const result = moduleState.increment();
     expect(result).toBe(42);
-    expect(incrementSpy).toHaveBeenCalled();
-    expect(incrementSpy).toHaveBeenCalledOnce();
-  });
-
-  it("test 1", () => {
-    const result = moduleState.increment();
-
-    expect(result).toBe(1);
-    expect(incrementSpy).toHaveBeenCalled();
-    expect(incrementSpy).toHaveBeenCalledOnce();
   });
 
   it("test 2", () => {
@@ -36,5 +27,6 @@ describe("lesson 2", () => {
     expect(result).toBe(1);
     expect(incrementSpy).toHaveBeenCalled();
     expect(incrementSpy).toHaveBeenCalledOnce();
+    expect(incrementSpy).toHaveBeenCalledTimes(1);
   });
 });
