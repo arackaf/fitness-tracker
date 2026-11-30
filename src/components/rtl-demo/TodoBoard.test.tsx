@@ -8,12 +8,12 @@ describe("TodoBoard", () => {
     cleanup();
   });
 
-  it("renders the header", () => {
+  it("Renders the header", () => {
     render(<TodoBoard />);
 
-    // screen.getByText("XXX");
+    expect(() => screen.getByText("XXX")).toThrow();
     screen.getByText("RTL Todos");
     expect(screen.getByText("RTL Todos")).toBeTruthy();
-    expect(screen.getByText("RTL Todos"));
+    expect(screen.getByText("RTL Todos")).toBeInTheDocument();
   });
 });
