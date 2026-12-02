@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { Link } from "@tanstack/react-router";
 
 import { NewTodoDialog } from "./NewTodoDialog";
 import { TodoTicket } from "./TodoTicket";
@@ -19,6 +20,7 @@ export function TodoBoard() {
 
   return (
     <div className="flex flex-col gap-4 p-4">
+      <Link to="/">Home</Link>
       <div className="flex items-center gap-4">
         <h1 className="text-2xl font-bold">RTL Todos</h1>
         <NewTodoDialog onSave={addTodo} />
