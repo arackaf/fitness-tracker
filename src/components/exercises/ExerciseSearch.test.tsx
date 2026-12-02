@@ -61,4 +61,22 @@ describe("ExerciseSearch", () => {
     });
     expect(searchExercisesMock).toHaveBeenCalled();
   });
+
+  it("shows matching exercises after the debounce", async () => {
+    searchExercisesMock.mockResolvedValue([
+      { id: 10, name: "Bench Press", muscleGroups: [1] },
+      { id: 11, name: "Bent Over Row", muscleGroups: [2] },
+    ] as Awaited<ReturnType<typeof searchExercisesServerFn>>);
+
+    renderComponent();
+
+    fireEvent.click(screen.getByRole("combobox"));
+    fireEvent.change(screen.getByTestId("exercise-search-input"), { target: { value: "Ben" } });
+
+    // Real timers: findBy polls (default 1000ms timeout), outlasting the 300ms debounce
+    expect(await screen.findByText("Bench Press")).toBeTruthy();
+    expect(screen.getByText("Bent Over Row")).toBeTruthy();
+    expect(searchExercisesMock).toHaveBeenCalledTimes(1);
+    expect(searchExercisesMock).toHaveBeenCalledWith({ data: { search: "Ben" } });
+  });
 });
