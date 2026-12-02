@@ -95,7 +95,6 @@ export const ExerciseSearch: FC<ExerciseSearchProps> = props => {
       }));
   }, [exercises, excludeExercises, muscleGroupLookup, searchTerm]);
 
-  const emptyMessage = !searchTerm ? "Search for exercises" : isFetching ? "Searching..." : "No exercises found.";
   const [showEmptyMessage, setShowEmptyMessage] = useState(false);
   useEffect(() => {
     if (!isOpen) {
@@ -106,6 +105,14 @@ export const ExerciseSearch: FC<ExerciseSearchProps> = props => {
       }, 100);
     }
   }, [isOpen]);
+
+  const emptyMessage = !showEmptyMessage
+    ? ""
+    : !searchTerm
+      ? "Search for exercises"
+      : isFetching
+        ? "Searching..."
+        : "No exercises found.";
 
   return (
     <>
