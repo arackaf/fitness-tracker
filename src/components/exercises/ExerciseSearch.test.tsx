@@ -31,6 +31,7 @@ describe("ExerciseSearch", () => {
   beforeEach(() => {
     searchExercisesMock.mockReset();
     searchExercisesMock.mockResolvedValue([]);
+    vi.useRealTimers();
   });
 
   afterEach(() => {
@@ -63,6 +64,8 @@ describe("ExerciseSearch", () => {
   });
 
   it("shows matching exercises after the debounce", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+
     searchExercisesMock.mockResolvedValue([
       { id: 10, name: "Bench Press", muscleGroups: [1] },
       { id: 11, name: "Bent Over Row", muscleGroups: [2] },
@@ -73,9 +76,12 @@ describe("ExerciseSearch", () => {
     fireEvent.click(screen.getByRole("combobox"));
     fireEvent.change(screen.getByTestId("exercise-search-input"), { target: { value: "Ben" } });
 
-    // Real timers: findBy polls (default 1000ms timeout), outlasting the 300ms debounce
-    expect(await screen.findByText("Bench Press")).toBeTruthy();
-    expect(screen.getByText("Bent Over Row")).toBeTruthy();
+    await act(async () => {
+      vi.advanceTimersByTime(301);
+    });
+
+    expect(await screen.findByText("Bench Press")).toBeInTheDocument();
+    expect(screen.getByText("Bent Over Row")).toBeInTheDocument();
     expect(searchExercisesMock).toHaveBeenCalledTimes(1);
     expect(searchExercisesMock).toHaveBeenCalledWith({ data: { search: "Ben" } });
   });
