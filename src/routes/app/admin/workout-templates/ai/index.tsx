@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useExerciseMap } from "@/lib/exercise-map";
+import { useExerciseLookup } from "@/lib/exercise-lookup";
 
 import { v7 as uuidv7 } from "uuid";
 import { fetchServerSentEvents, useChat } from "@tanstack/ai-react";
@@ -47,7 +47,7 @@ function RouteComponentContent() {
   const { data: aiSessions, isLoading: isLoadingSessions } = useQuery(getAiSessionsQueryOptions());
   const { data: workoutTemplates } = useSuspenseQuery(allWorkoutTemplatesQueryOptions());
   const { data: exercises = [] } = useSuspenseQuery(exercisesQueryOptions());
-  const exerciseNameById = useExerciseMap(exercises);
+  const exerciseNameById = useExerciseLookup(exercises);
   const exerciseLookup = useMemo(() => new Map(exercises.map(exercise => [exercise.id, exercise])), [exercises]);
 
   const handleSelectTemplate = (template: WorkoutTemplateState) => {
