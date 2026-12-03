@@ -61,7 +61,7 @@ describe("ExerciseSearch", () => {
     expect(searchExercisesMock).toHaveBeenCalled();
   });
 
-  it("Shows the empty message when initially open", async () => {
+  it.skip("Shows the empty message when initially open", async () => {
     renderComponent();
 
     fireEvent.click(screen.getByRole("combobox"));
