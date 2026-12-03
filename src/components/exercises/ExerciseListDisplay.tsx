@@ -1,7 +1,7 @@
 import type { MuscleGroup } from "@/data/types";
 import type { FC } from "react";
 import { Card } from "@/components/layout/Card";
-import { useMuscleGroupLookup } from "@/lib/musclegroup-map";
+import { useMuscleGroupLookup } from "@/lib/musclegroup-lookup";
 
 type ExerciseListDisplayItem = {
   id: number;
