@@ -1,5 +1,5 @@
 import { useDeferredValue, useMemo, type FC } from "react";
-import { useExerciseMap } from "@/lib/exercise-map";
+import { useExerciseLookup } from "@/lib/exercise-lookup";
 
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
@@ -53,7 +53,7 @@ const RouteContent: FC = () => {
   );
   const hasNextPage = workoutsPayload.hasNextPage;
 
-  const exerciseNameById = useExerciseMap(exercises);
+  const exerciseNameById = useExerciseLookup(exercises);
 
   const pending = page !== deferredPage;
 

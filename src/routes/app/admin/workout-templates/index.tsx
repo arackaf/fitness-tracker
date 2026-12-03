@@ -1,7 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useTransition } from "react";
-import { useExerciseMap } from "@/lib/exercise-map";
+import { useExerciseLookup } from "@/lib/exercise-lookup";
 
 import { DisplayWorkoutTemplate } from "@/components/display-workout-template/DisplayWorkoutTemplate";
 import { SuspensePageLayout } from "@/components/layout/SuspensePageLayout";
@@ -60,7 +60,7 @@ function RouteContent() {
   const { data: exercises } = useSuspenseQuery(exercisesQueryOptions());
   const workoutTemplates = workoutTemplatesPayload.workoutTemplates;
   const hasNextPage = workoutTemplatesPayload.hasNextPage;
-  const exerciseNameById = useExerciseMap(exercises);
+  const exerciseNameById = useExerciseLookup(exercises);
 
   return (
     <>
