@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteRouteImport } from './routes/app/route'
 import { Route as ApiSplatRouteImport } from './routes/api/$'
+import { Route as ApiExercisesRouteImport } from './routes/api/exercises'
+import { Route as ApiMuscleGroupsRouteImport } from './routes/api/muscle-groups'
 import { Route as AppIndexRouteImport } from './routes/app/index'
 import { Route as AppAdminRouteRouteImport } from './routes/app/admin/route'
 import { Route as ApiAiCreateWorkoutTemplatesRouteImport } from './routes/api/ai/create-workout-templates'
@@ -47,6 +49,16 @@ const AppRouteRoute = AppRouteRouteImport.update({
 const ApiSplatRoute = ApiSplatRouteImport.update({
   id: '/api/$',
   path: '/api/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiExercisesRoute = ApiExercisesRouteImport.update({
+  id: '/api/exercises',
+  path: '/api/exercises',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMuscleGroupsRoute = ApiMuscleGroupsRouteImport.update({
+  id: '/api/muscle-groups',
+  path: '/api/muscle-groups',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -171,6 +183,8 @@ export interface FileRoutesByFullPath {
   '/app': typeof AppRouteRouteWithChildren
   '/app/admin': typeof AppAdminRouteRouteWithChildren
   '/api/$': typeof ApiSplatRoute
+  '/api/exercises': typeof ApiExercisesRoute
+  '/api/muscle-groups': typeof ApiMuscleGroupsRoute
   '/app/': typeof AppIndexRoute
   '/api/ai/create-workout-templates': typeof ApiAiCreateWorkoutTemplatesRoute
   '/app/admin/body-composition': typeof AppAdminBodyCompositionRoute
@@ -195,6 +209,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/api/$': typeof ApiSplatRoute
+  '/api/exercises': typeof ApiExercisesRoute
+  '/api/muscle-groups': typeof ApiMuscleGroupsRoute
   '/app': typeof AppIndexRoute
   '/api/ai/create-workout-templates': typeof ApiAiCreateWorkoutTemplatesRoute
   '/app/admin/body-composition': typeof AppAdminBodyCompositionRoute
@@ -221,6 +237,8 @@ export interface FileRoutesById {
   '/app': typeof AppRouteRouteWithChildren
   '/app/admin': typeof AppAdminRouteRouteWithChildren
   '/api/$': typeof ApiSplatRoute
+  '/api/exercises': typeof ApiExercisesRoute
+  '/api/muscle-groups': typeof ApiMuscleGroupsRoute
   '/app/': typeof AppIndexRoute
   '/api/ai/create-workout-templates': typeof ApiAiCreateWorkoutTemplatesRoute
   '/app/admin/body-composition': typeof AppAdminBodyCompositionRoute
@@ -249,6 +267,8 @@ export interface FileRouteTypes {
     | '/app'
     | '/app/admin'
     | '/api/$'
+    | '/api/exercises'
+    | '/api/muscle-groups'
     | '/app/'
     | '/api/ai/create-workout-templates'
     | '/app/admin/body-composition'
@@ -273,6 +293,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/api/$'
+    | '/api/exercises'
+    | '/api/muscle-groups'
     | '/app'
     | '/api/ai/create-workout-templates'
     | '/app/admin/body-composition'
@@ -298,6 +320,8 @@ export interface FileRouteTypes {
     | '/app'
     | '/app/admin'
     | '/api/$'
+    | '/api/exercises'
+    | '/api/muscle-groups'
     | '/app/'
     | '/api/ai/create-workout-templates'
     | '/app/admin/body-composition'
@@ -324,6 +348,8 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRouteRoute: typeof AppRouteRouteWithChildren
   ApiSplatRoute: typeof ApiSplatRoute
+  ApiExercisesRoute: typeof ApiExercisesRoute
+  ApiMuscleGroupsRoute: typeof ApiMuscleGroupsRoute
   ApiAiCreateWorkoutTemplatesRoute: typeof ApiAiCreateWorkoutTemplatesRoute
 }
 
@@ -348,6 +374,20 @@ declare module '@tanstack/react-router' {
       path: '/api/$'
       fullPath: '/api/$'
       preLoaderRoute: typeof ApiSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/exercises': {
+      id: '/api/exercises'
+      path: '/api/exercises'
+      fullPath: '/api/exercises'
+      preLoaderRoute: typeof ApiExercisesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/muscle-groups': {
+      id: '/api/muscle-groups'
+      path: '/api/muscle-groups'
+      fullPath: '/api/muscle-groups'
+      preLoaderRoute: typeof ApiMuscleGroupsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app/': {
@@ -581,6 +621,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRouteRoute: AppRouteRouteWithChildren,
   ApiSplatRoute: ApiSplatRoute,
+  ApiExercisesRoute: ApiExercisesRoute,
+  ApiMuscleGroupsRoute: ApiMuscleGroupsRoute,
   ApiAiCreateWorkoutTemplatesRoute: ApiAiCreateWorkoutTemplatesRoute,
 }
 export const routeTree = rootRouteImport
