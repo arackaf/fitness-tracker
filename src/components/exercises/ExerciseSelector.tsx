@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import { useMuscleGroupLookup } from "@/lib/musclegroup-map";
 
 import { muscleGroup } from "@/drizzle/schema";
 import type { Exercise } from "@/data/types";
@@ -37,9 +38,7 @@ export function ExerciseSelector({
 }: ExerciseSelectorProps) {
   const [isOpen, setIsOpen] = useState(false);
 
-  const muscleGroupLookup = useMemo(() => {
-    return new Map(muscleGroups.map(group => [group.id, group]));
-  }, [muscleGroups]);
+  const muscleGroupLookup = useMuscleGroupLookup(muscleGroups);
 
   const groupedOptions = useMemo(() => {
     const groups = new Map<string, MuscleGroupOption[]>();

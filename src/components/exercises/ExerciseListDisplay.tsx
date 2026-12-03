@@ -1,6 +1,7 @@
 import type { MuscleGroup } from "@/data/types";
-import { useMemo, type FC } from "react";
+import type { FC } from "react";
 import { Card } from "@/components/layout/Card";
+import { useMuscleGroupLookup } from "@/lib/musclegroup-map";
 
 type ExerciseListDisplayItem = {
   id: number;
@@ -18,9 +19,7 @@ type ExerciseListDisplayProps = {
 export const ExerciseListDisplay: FC<ExerciseListDisplayProps> = props => {
   const { exercises, muscleGroups } = props;
 
-  const muscleGroupLookup = useMemo(() => {
-    return new Map(muscleGroups.map(group => [group.id, group]));
-  }, [muscleGroups]);
+  const muscleGroupLookup = useMuscleGroupLookup(muscleGroups);
 
   return (
     <ul className="space-y-3">
