@@ -7,10 +7,12 @@ import { renderHook, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 
-import "./msw/setup";
-import { server } from "./msw/server";
+import { exercisesHandler, muscleGroupsHandler } from "./msw/handlers";
+import { setupMsw } from "./msw/setup";
 
 import { useExercisesWithMuscleGroups } from "./useExercisesWithMuscleGroups";
+
+const server = setupMsw(exercisesHandler, muscleGroupsHandler);
 
 function renderUseExercisesWithMuscleGroups() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });

@@ -31,7 +31,6 @@ export const mockExercises: Exercise[] = [
   },
 ];
 
-export const handlers = [
-  http.get("*/api/exercises", () => HttpResponse.json(mockExercises)),
-  http.get("*/api/muscle-groups", () => HttpResponse.json(mockMuscleGroups)),
-];
+export const exercisesHandler = http.get("*/api/exercises", () => HttpResponse.json(mockExercises));
+
+export const muscleGroupsHandler = http.get("*/api/muscle-groups", () => HttpResponse.json(mockMuscleGroups));
