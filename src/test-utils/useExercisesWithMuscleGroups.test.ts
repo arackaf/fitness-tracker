@@ -1,0 +1,82 @@
+// @vitest-environment jsdom
+
+import { createElement, type ReactNode } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { renderHook, waitFor } from "@testing-library/react";
+
+import { http, HttpResponse } from "msw";
+import { describe, expect, it } from "vitest";
+
+import "./msw/setup";
+import { server } from "./msw/server";
+
+import { useExercisesWithMuscleGroups } from "./useExercisesWithMuscleGroups";
+
+function renderUseExercisesWithMuscleGroups() {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const wrapper = ({ children }: { children: ReactNode }) =>
+    createElement(QueryClientProvider, { client: queryClient }, children);
+  return renderHook(() => useExercisesWithMuscleGroups(), { wrapper });
+}
+
+describe("useExercisesWithMuscleGroups", () => {
+  it("starts in the loading state", () => {
+    const { result } = renderUseExercisesWithMuscleGroups();
+    expect(result.current).toEqual({ loading: true });
+  });
+
+  it("returns exercises with muscle group ids replaced by names", async () => {
+    const { result } = renderUseExercisesWithMuscleGroups();
+
+    await waitFor(() => expect(result.current).toHaveProperty("exercises"));
+
+    expect(result.current).toEqual({
+      exercises: [
+        expect.objectContaining({ id: 10, name: "Bench Press", muscleGroups: ["Chest", "Triceps"] }),
+        expect.objectContaining({ id: 11, name: "Squat", muscleGroups: ["Quads"] }),
+      ],
+    });
+  });
+
+  it("drops muscle group ids that have no matching muscle group", async () => {
+    server.use(
+      http.get("*/api/exercises", () =>
+        HttpResponse.json([
+          {
+            id: 12,
+            userId: "user-1",
+            name: "Mystery Lift",
+            description: null,
+            muscleGroups: [1, 999],
+            isCompound: false,
+            isBodyweight: false,
+            executionType: "repetition",
+          },
+        ]),
+      ),
+    );
+
+    const { result } = renderUseExercisesWithMuscleGroups();
+
+    await waitFor(() => expect(result.current).toHaveProperty("exercises"));
+    expect(result.current).toEqual({
+      exercises: [expect.objectContaining({ name: "Mystery Lift", muscleGroups: ["Chest"] })],
+    });
+  });
+
+  it("returns an error when the exercises request fails", async () => {
+    server.use(http.get("*/api/exercises", () => HttpResponse.json({ error: true }, { status: 500 })));
+
+    const { result } = renderUseExercisesWithMuscleGroups();
+
+    await waitFor(() => expect(result.current).toEqual({ error: true }));
+  });
+
+  it("returns an error when the muscle groups request fails", async () => {
+    server.use(http.get("*/api/muscle-groups", () => HttpResponse.json({ error: true }, { status: 403 })));
+
+    const { result } = renderUseExercisesWithMuscleGroups();
+
+    await waitFor(() => expect(result.current).toEqual({ error: true }));
+  });
+});
