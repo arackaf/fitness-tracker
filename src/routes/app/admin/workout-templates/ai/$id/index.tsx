@@ -7,7 +7,7 @@ import { exercisesQueryOptions } from "@/server-functions/exercises";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { muscleGroupsQueryOptions } from "@/server-functions/muscle-groups";
 import { promptOutputSchema } from "@/interop-types/workout-template-state";
-import { useExerciseMap } from "@/lib/exercise-map";
+import { useExerciseLookup } from "@/lib/exercise-lookup";
 import { RenderResponses } from "@/components/create-workout-templates-with-ai/handle-responses";
 
 export const Route = createFileRoute("/app/admin/workout-templates/ai/$id/")({
@@ -31,7 +31,7 @@ function RouteContent() {
 
   const { data: exercises } = useSuspenseQuery(exercisesQueryOptions());
 
-  const exerciseNameById = useExerciseMap(exercises);
+  const exerciseNameById = useExerciseLookup(exercises);
 
   const { messages, sendMessage, isLoading } = useChat({
     connection: fetchServerSentEvents("/api/ai/create-workout-templates"),
