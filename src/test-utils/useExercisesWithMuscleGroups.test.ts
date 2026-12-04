@@ -18,13 +18,43 @@ function renderUseExercisesWithMuscleGroups() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const wrapper = ({ children }: { children: ReactNode }) =>
     createElement(QueryClientProvider, { client: queryClient }, children);
-  return renderHook(() => useExercisesWithMuscleGroups(), { wrapper });
+  return { ...renderHook(() => useExercisesWithMuscleGroups(), { wrapper }), queryClient };
 }
 
+// A response that never arrives, so the request stays in flight for the whole test
+const neverResolve = () => new Promise<never>(() => {});
+
 describe("useExercisesWithMuscleGroups", () => {
-  it("starts in the loading state", () => {
-    const { result } = renderUseExercisesWithMuscleGroups();
-    expect(result.current).toEqual({ loading: true });
+  describe("loading state", () => {
+    it("is loading while exercises are pending, even after muscle groups load", async () => {
+      server.use(http.get("*/api/exercises", neverResolve));
+
+      const { result, queryClient } = renderUseExercisesWithMuscleGroups();
+
+      await waitFor(() => expect(queryClient.getQueryState(["muscle-groups"])?.status).toBe("success"));
+      expect(queryClient.getQueryState(["exercises"])?.status).toBe("pending");
+      expect(result.current).toEqual({ loading: true });
+    });
+
+    it("is loading while muscle groups are pending, even after exercises load", async () => {
+      server.use(http.get("*/api/muscle-groups", neverResolve));
+
+      const { result, queryClient } = renderUseExercisesWithMuscleGroups();
+
+      await waitFor(() => expect(queryClient.getQueryState(["exercises"])?.status).toBe("success"));
+      expect(queryClient.getQueryState(["muscle-groups"])?.status).toBe("pending");
+      expect(result.current).toEqual({ loading: true });
+    });
+
+    it("is loading while both requests are pending", () => {
+      server.use(http.get("*/api/exercises", neverResolve), http.get("*/api/muscle-groups", neverResolve));
+
+      const { result, queryClient } = renderUseExercisesWithMuscleGroups();
+
+      expect(queryClient.getQueryState(["exercises"])?.status).toBe("pending");
+      expect(queryClient.getQueryState(["muscle-groups"])?.status).toBe("pending");
+      expect(result.current).toEqual({ loading: true });
+    });
   });
 
   it("returns exercises with muscle group ids replaced by names", async () => {
