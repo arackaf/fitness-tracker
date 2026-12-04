@@ -14,13 +14,6 @@ test("logged-in user can browse to the admin exercises page", async ({ page, con
   });
   const ctx = await auth.$context;
 
-  // Sessions reference a user row, so make sure the test user exists
-  if (!(await ctx.internalAdapter.findUserById("test-user"))) {
-    await ctx.test.saveUser(
-      ctx.test.createUser({ id: "test-user", name: "Test User", email: "test-user@example.com", emailVerified: true }),
-    );
-  }
-
   // Log in as the test user by putting its session cookies into the browser
   await context.addCookies(await ctx.test.getCookies({ userId: "test-user", domain: "localhost" }));
   await pool.end();
