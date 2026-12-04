@@ -2,12 +2,19 @@ import { HeadContent, Scripts, createRootRouteWithContext } from "@tanstack/reac
 
 import { ThemeProvider } from "../components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
+import { lazy, Suspense } from "react";
 
 import appCss from "../styles.css?url";
 
 import type { QueryClient } from "@tanstack/react-query";
 
 import { getLoginStateQueryOptions } from "@/server-functions/login-state";
+
+// Only loaded (and only bundled) when running with MSW enabled
+const MswFlagsPanel =
+  import.meta.env.VITE_MSW === "true"
+    ? lazy(() => import("@/msw-utils/MswFlagsPanel").then(m => ({ default: m.MswFlagsPanel })))
+    : null;
 
 interface MyRouterContext {
   queryClient: QueryClient;
@@ -51,6 +58,11 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <ThemeProvider>
           {children}
           <Toaster />
+          {MswFlagsPanel && (
+            <Suspense fallback={null}>
+              <MswFlagsPanel />
+            </Suspense>
+          )}
         </ThemeProvider>
         <Scripts />
       </body>
