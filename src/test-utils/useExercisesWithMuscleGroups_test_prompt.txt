@@ -1,0 +1,3 @@
+@src/test-utils/useExercisesWithMuscleGroups.test.tsx let's get some tests written - use the RTL hook testing util - you'll need to attach a wrapper to render the tanstack queryPRovider - mock the underlying server functions. First have both, then one, then the other return a pending promise and confirm loading is returned.
+
+  Then have both return data and test that the data are constructed properly

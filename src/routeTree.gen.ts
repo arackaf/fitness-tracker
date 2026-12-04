@@ -18,7 +18,9 @@ import { Route as ApiAiCreateWorkoutTemplatesRouteImport } from './routes/api/ai
 import { Route as AppAdminIndexRouteImport } from './routes/app/admin/index'
 import { Route as AppAdminBodyCompositionRouteImport } from './routes/app/admin/body-composition'
 import { Route as AppAdminExercisesRouteImport } from './routes/app/admin/exercises'
+import { Route as AppLessonDemoExerciseHookDemoRouteImport } from './routes/app/lesson-demo/exercise-hook-demo'
 import { Route as AppLessonDemoExerciseSearchRouteImport } from './routes/app/lesson-demo/exercise-search'
+import { Route as AppLessonDemoRtlDemoRouteImport } from './routes/app/lesson-demo/rtl-demo'
 import { Route as AppLogMeasurementIndexRouteImport } from './routes/app/log-measurement/index'
 import { Route as AppLogWorkoutIndexRouteImport } from './routes/app/log-workout/index'
 import { Route as AppMeasurementsIndexRouteImport } from './routes/app/measurements/index'
@@ -80,12 +82,23 @@ const AppAdminExercisesRoute = AppAdminExercisesRouteImport.update({
   path: '/exercises',
   getParentRoute: () => AppAdminRouteRoute,
 } as any)
+const AppLessonDemoExerciseHookDemoRoute =
+  AppLessonDemoExerciseHookDemoRouteImport.update({
+    id: '/lesson-demo/exercise-hook-demo',
+    path: '/lesson-demo/exercise-hook-demo',
+    getParentRoute: () => AppRouteRoute,
+  } as any)
 const AppLessonDemoExerciseSearchRoute =
   AppLessonDemoExerciseSearchRouteImport.update({
     id: '/lesson-demo/exercise-search',
     path: '/lesson-demo/exercise-search',
     getParentRoute: () => AppRouteRoute,
   } as any)
+const AppLessonDemoRtlDemoRoute = AppLessonDemoRtlDemoRouteImport.update({
+  id: '/lesson-demo/rtl-demo',
+  path: '/lesson-demo/rtl-demo',
+  getParentRoute: () => AppRouteRoute,
+} as any)
 const AppLogMeasurementIndexRoute = AppLogMeasurementIndexRouteImport.update({
   id: '/log-measurement/',
   path: '/log-measurement/',
@@ -175,7 +188,9 @@ export interface FileRoutesByFullPath {
   '/api/ai/create-workout-templates': typeof ApiAiCreateWorkoutTemplatesRoute
   '/app/admin/body-composition': typeof AppAdminBodyCompositionRoute
   '/app/admin/exercises': typeof AppAdminExercisesRoute
+  '/app/lesson-demo/exercise-hook-demo': typeof AppLessonDemoExerciseHookDemoRoute
   '/app/lesson-demo/exercise-search': typeof AppLessonDemoExerciseSearchRoute
+  '/app/lesson-demo/rtl-demo': typeof AppLessonDemoRtlDemoRoute
   '/app/admin/': typeof AppAdminIndexRoute
   '/app/log-measurement/': typeof AppLogMeasurementIndexRoute
   '/app/log-workout/': typeof AppLogWorkoutIndexRoute
@@ -199,7 +214,9 @@ export interface FileRoutesByTo {
   '/api/ai/create-workout-templates': typeof ApiAiCreateWorkoutTemplatesRoute
   '/app/admin/body-composition': typeof AppAdminBodyCompositionRoute
   '/app/admin/exercises': typeof AppAdminExercisesRoute
+  '/app/lesson-demo/exercise-hook-demo': typeof AppLessonDemoExerciseHookDemoRoute
   '/app/lesson-demo/exercise-search': typeof AppLessonDemoExerciseSearchRoute
+  '/app/lesson-demo/rtl-demo': typeof AppLessonDemoRtlDemoRoute
   '/app/admin': typeof AppAdminIndexRoute
   '/app/log-measurement': typeof AppLogMeasurementIndexRoute
   '/app/log-workout': typeof AppLogWorkoutIndexRoute
@@ -225,7 +242,9 @@ export interface FileRoutesById {
   '/api/ai/create-workout-templates': typeof ApiAiCreateWorkoutTemplatesRoute
   '/app/admin/body-composition': typeof AppAdminBodyCompositionRoute
   '/app/admin/exercises': typeof AppAdminExercisesRoute
+  '/app/lesson-demo/exercise-hook-demo': typeof AppLessonDemoExerciseHookDemoRoute
   '/app/lesson-demo/exercise-search': typeof AppLessonDemoExerciseSearchRoute
+  '/app/lesson-demo/rtl-demo': typeof AppLessonDemoRtlDemoRoute
   '/app/admin/': typeof AppAdminIndexRoute
   '/app/log-measurement/': typeof AppLogMeasurementIndexRoute
   '/app/log-workout/': typeof AppLogWorkoutIndexRoute
@@ -253,7 +272,9 @@ export interface FileRouteTypes {
     | '/api/ai/create-workout-templates'
     | '/app/admin/body-composition'
     | '/app/admin/exercises'
+    | '/app/lesson-demo/exercise-hook-demo'
     | '/app/lesson-demo/exercise-search'
+    | '/app/lesson-demo/rtl-demo'
     | '/app/admin/'
     | '/app/log-measurement/'
     | '/app/log-workout/'
@@ -277,7 +298,9 @@ export interface FileRouteTypes {
     | '/api/ai/create-workout-templates'
     | '/app/admin/body-composition'
     | '/app/admin/exercises'
+    | '/app/lesson-demo/exercise-hook-demo'
     | '/app/lesson-demo/exercise-search'
+    | '/app/lesson-demo/rtl-demo'
     | '/app/admin'
     | '/app/log-measurement'
     | '/app/log-workout'
@@ -302,7 +325,9 @@ export interface FileRouteTypes {
     | '/api/ai/create-workout-templates'
     | '/app/admin/body-composition'
     | '/app/admin/exercises'
+    | '/app/lesson-demo/exercise-hook-demo'
     | '/app/lesson-demo/exercise-search'
+    | '/app/lesson-demo/rtl-demo'
     | '/app/admin/'
     | '/app/log-measurement/'
     | '/app/log-workout/'
@@ -392,11 +417,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminExercisesRouteImport
       parentRoute: typeof AppAdminRouteRoute
     }
+    '/app/lesson-demo/exercise-hook-demo': {
+      id: '/app/lesson-demo/exercise-hook-demo'
+      path: '/lesson-demo/exercise-hook-demo'
+      fullPath: '/app/lesson-demo/exercise-hook-demo'
+      preLoaderRoute: typeof AppLessonDemoExerciseHookDemoRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
     '/app/lesson-demo/exercise-search': {
       id: '/app/lesson-demo/exercise-search'
       path: '/lesson-demo/exercise-search'
       fullPath: '/app/lesson-demo/exercise-search'
       preLoaderRoute: typeof AppLessonDemoExerciseSearchRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/app/lesson-demo/rtl-demo': {
+      id: '/app/lesson-demo/rtl-demo'
+      path: '/lesson-demo/rtl-demo'
+      fullPath: '/app/lesson-demo/rtl-demo'
+      preLoaderRoute: typeof AppLessonDemoRtlDemoRouteImport
       parentRoute: typeof AppRouteRoute
     }
     '/app/log-measurement/': {
@@ -550,7 +589,9 @@ const AppAdminRouteRouteWithChildren = AppAdminRouteRoute._addFileChildren(
 interface AppRouteRouteChildren {
   AppAdminRouteRoute: typeof AppAdminRouteRouteWithChildren
   AppIndexRoute: typeof AppIndexRoute
+  AppLessonDemoExerciseHookDemoRoute: typeof AppLessonDemoExerciseHookDemoRoute
   AppLessonDemoExerciseSearchRoute: typeof AppLessonDemoExerciseSearchRoute
+  AppLessonDemoRtlDemoRoute: typeof AppLessonDemoRtlDemoRoute
   AppLogMeasurementIndexRoute: typeof AppLogMeasurementIndexRoute
   AppLogWorkoutIndexRoute: typeof AppLogWorkoutIndexRoute
   AppMeasurementsIndexRoute: typeof AppMeasurementsIndexRoute
@@ -563,7 +604,9 @@ interface AppRouteRouteChildren {
 const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppAdminRouteRoute: AppAdminRouteRouteWithChildren,
   AppIndexRoute: AppIndexRoute,
+  AppLessonDemoExerciseHookDemoRoute: AppLessonDemoExerciseHookDemoRoute,
   AppLessonDemoExerciseSearchRoute: AppLessonDemoExerciseSearchRoute,
+  AppLessonDemoRtlDemoRoute: AppLessonDemoRtlDemoRoute,
   AppLogMeasurementIndexRoute: AppLogMeasurementIndexRoute,
   AppLogWorkoutIndexRoute: AppLogWorkoutIndexRoute,
   AppMeasurementsIndexRoute: AppMeasurementsIndexRoute,
