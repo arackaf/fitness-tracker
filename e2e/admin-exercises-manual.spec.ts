@@ -3,8 +3,6 @@ import { betterAuth } from "better-auth";
 import { testUtils } from "better-auth/plugins";
 import { Pool } from "pg";
 
-process.loadEnvFile(".env.local");
-
 test("logged-in user can browse to the admin exercises page", async ({ page, context }) => {
   // Build a better-auth instance in Node against the same local database and secret the dev server uses
   const pool = new Pool({ connectionString: process.env.CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE });

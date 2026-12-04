@@ -4,10 +4,8 @@ import { testUtils } from "better-auth/plugins";
 import { Pool } from "pg";
 
 // The app's auth lives in the Cloudflare worker, so Playwright (in Node) builds its own better-auth
-// instance against the same local database and secret. Sessions it creates are real sessions
-// the dev server accepts.
-process.loadEnvFile(".env.local");
-
+// instance against the same database and secret. Sessions it creates are real sessions the dev
+// server accepts. Both values come from the environment (set by e2e/run-playwright.ts).
 export const TEST_USER_ID = "test-user";
 
 function createTestAuth(pool: Pool) {
