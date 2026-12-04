@@ -20,6 +20,7 @@ import { Route as ApiAiCreateWorkoutTemplatesRouteImport } from './routes/api/ai
 import { Route as AppAdminIndexRouteImport } from './routes/app/admin/index'
 import { Route as AppAdminBodyCompositionRouteImport } from './routes/app/admin/body-composition'
 import { Route as AppAdminExercisesRouteImport } from './routes/app/admin/exercises'
+import { Route as AppLessonDemoIndexRouteImport } from './routes/app/lesson-demo/index'
 import { Route as AppLessonDemoExerciseHookDemoRouteImport } from './routes/app/lesson-demo/exercise-hook-demo'
 import { Route as AppLessonDemoExerciseSearchRouteImport } from './routes/app/lesson-demo/exercise-search'
 import { Route as AppLogMeasurementIndexRouteImport } from './routes/app/log-measurement/index'
@@ -92,6 +93,11 @@ const AppAdminExercisesRoute = AppAdminExercisesRouteImport.update({
   id: '/exercises',
   path: '/exercises',
   getParentRoute: () => AppAdminRouteRoute,
+} as any)
+const AppLessonDemoIndexRoute = AppLessonDemoIndexRouteImport.update({
+  id: '/lesson-demo/',
+  path: '/lesson-demo/',
+  getParentRoute: () => AppRouteRoute,
 } as any)
 const AppLessonDemoExerciseHookDemoRoute =
   AppLessonDemoExerciseHookDemoRouteImport.update({
@@ -199,6 +205,7 @@ export interface FileRoutesByFullPath {
   '/app/lesson-demo/exercise-hook-demo': typeof AppLessonDemoExerciseHookDemoRoute
   '/app/lesson-demo/exercise-search': typeof AppLessonDemoExerciseSearchRoute
   '/app/admin/': typeof AppAdminIndexRoute
+  '/app/lesson-demo/': typeof AppLessonDemoIndexRoute
   '/app/log-measurement/': typeof AppLogMeasurementIndexRoute
   '/app/log-workout/': typeof AppLogWorkoutIndexRoute
   '/app/measurements/': typeof AppMeasurementsIndexRoute
@@ -226,6 +233,7 @@ export interface FileRoutesByTo {
   '/app/lesson-demo/exercise-hook-demo': typeof AppLessonDemoExerciseHookDemoRoute
   '/app/lesson-demo/exercise-search': typeof AppLessonDemoExerciseSearchRoute
   '/app/admin': typeof AppAdminIndexRoute
+  '/app/lesson-demo': typeof AppLessonDemoIndexRoute
   '/app/log-measurement': typeof AppLogMeasurementIndexRoute
   '/app/log-workout': typeof AppLogWorkoutIndexRoute
   '/app/measurements': typeof AppMeasurementsIndexRoute
@@ -255,6 +263,7 @@ export interface FileRoutesById {
   '/app/lesson-demo/exercise-hook-demo': typeof AppLessonDemoExerciseHookDemoRoute
   '/app/lesson-demo/exercise-search': typeof AppLessonDemoExerciseSearchRoute
   '/app/admin/': typeof AppAdminIndexRoute
+  '/app/lesson-demo/': typeof AppLessonDemoIndexRoute
   '/app/log-measurement/': typeof AppLogMeasurementIndexRoute
   '/app/log-workout/': typeof AppLogWorkoutIndexRoute
   '/app/measurements/': typeof AppMeasurementsIndexRoute
@@ -286,6 +295,7 @@ export interface FileRouteTypes {
     | '/app/lesson-demo/exercise-hook-demo'
     | '/app/lesson-demo/exercise-search'
     | '/app/admin/'
+    | '/app/lesson-demo/'
     | '/app/log-measurement/'
     | '/app/log-workout/'
     | '/app/measurements/'
@@ -313,6 +323,7 @@ export interface FileRouteTypes {
     | '/app/lesson-demo/exercise-hook-demo'
     | '/app/lesson-demo/exercise-search'
     | '/app/admin'
+    | '/app/lesson-demo'
     | '/app/log-measurement'
     | '/app/log-workout'
     | '/app/measurements'
@@ -341,6 +352,7 @@ export interface FileRouteTypes {
     | '/app/lesson-demo/exercise-hook-demo'
     | '/app/lesson-demo/exercise-search'
     | '/app/admin/'
+    | '/app/lesson-demo/'
     | '/app/log-measurement/'
     | '/app/log-workout/'
     | '/app/measurements/'
@@ -444,6 +456,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/app/admin/exercises'
       preLoaderRoute: typeof AppAdminExercisesRouteImport
       parentRoute: typeof AppAdminRouteRoute
+    }
+    '/app/lesson-demo/': {
+      id: '/app/lesson-demo/'
+      path: '/lesson-demo'
+      fullPath: '/app/lesson-demo/'
+      preLoaderRoute: typeof AppLessonDemoIndexRouteImport
+      parentRoute: typeof AppRouteRoute
     }
     '/app/lesson-demo/exercise-hook-demo': {
       id: '/app/lesson-demo/exercise-hook-demo'
@@ -612,6 +631,7 @@ interface AppRouteRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
   AppLessonDemoExerciseHookDemoRoute: typeof AppLessonDemoExerciseHookDemoRoute
   AppLessonDemoExerciseSearchRoute: typeof AppLessonDemoExerciseSearchRoute
+  AppLessonDemoIndexRoute: typeof AppLessonDemoIndexRoute
   AppLogMeasurementIndexRoute: typeof AppLogMeasurementIndexRoute
   AppLogWorkoutIndexRoute: typeof AppLogWorkoutIndexRoute
   AppMeasurementsIndexRoute: typeof AppMeasurementsIndexRoute
@@ -626,6 +646,7 @@ const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppIndexRoute: AppIndexRoute,
   AppLessonDemoExerciseHookDemoRoute: AppLessonDemoExerciseHookDemoRoute,
   AppLessonDemoExerciseSearchRoute: AppLessonDemoExerciseSearchRoute,
+  AppLessonDemoIndexRoute: AppLessonDemoIndexRoute,
   AppLogMeasurementIndexRoute: AppLogMeasurementIndexRoute,
   AppLogWorkoutIndexRoute: AppLogWorkoutIndexRoute,
   AppMeasurementsIndexRoute: AppMeasurementsIndexRoute,

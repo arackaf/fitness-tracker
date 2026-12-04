@@ -1,5 +1,9 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { Loader2 } from "lucide-react";
+import { AlertCircle, Loader2, RotateCw } from "lucide-react";
+
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 
 import { useExercisesWithMuscleGroups } from "@/test-utils/useExercisesWithMuscleGroups";
 
@@ -18,8 +22,8 @@ function RouteComponent() {
     );
   }
 
-  if (!("exercises" in result)) {
-    return null;
+  if ("error" in result) {
+    return <ExercisesError />;
   }
 
   return (
@@ -31,5 +35,30 @@ function RouteComponent() {
         </li>
       ))}
     </ul>
+  );
+}
+
+function ExercisesError() {
+  const queryClient = useQueryClient();
+
+  const retry = () => {
+    void queryClient.resetQueries({ queryKey: ["exercises"] });
+    void queryClient.resetQueries({ queryKey: ["muscle-groups"] });
+  };
+
+  return (
+    <div className="mx-auto w-full max-w-xl p-4">
+      <Alert variant="destructive" className="text-white! *:text-white!">
+        <AlertCircle />
+        <AlertTitle>Couldn&apos;t load your exercises</AlertTitle>
+        <AlertDescription>
+          <p>Something went wrong fetching your exercises or muscle groups. Please try again.</p>
+          <Button variant="outline" size="sm" className="mt-2" onClick={retry}>
+            <RotateCw />
+            Try again
+          </Button>
+        </AlertDescription>
+      </Alert>
+    </div>
   );
 }
