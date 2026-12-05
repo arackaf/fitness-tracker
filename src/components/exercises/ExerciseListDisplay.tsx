@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { Card } from "@/components/layout/Card";
-import { CreateExercise } from "@/components/exercises/CreateExercise";
+import { EditExercise } from "@/components/exercises/EditExercise";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useMuscleGroupLookup } from "@/lib/musclegroup-lookup";
@@ -78,7 +78,7 @@ export const ExerciseListDisplay: FC<ExerciseListDisplayProps> = props => {
       <Dialog open={!!editingExercise} onOpenChange={open => !open && setEditingExercise(null)}>
         <DialogContent>
           {editingExercise ? (
-            <CreateExercise
+            <EditExercise
               key={editingExercise.id}
               title="Edit exercise"
               muscleGroups={muscleGroups}
