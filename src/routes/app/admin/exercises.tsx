@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { CreateExercise } from "@/components/exercises/CreateExercise";
+import { EditExercise } from "@/components/exercises/EditExercise";
 import { ExerciseFilters } from "@/components/exercises/ExerciseFilters";
 import { SuspensePageLayout } from "@/components/layout/SuspensePageLayout";
 import { ExerciseListDisplay } from "@/components/exercises/ExerciseListDisplay";
@@ -84,7 +84,7 @@ const CreateExerciseDialog = ({ muscleGroups }: CreateExerciseDialogProps) => {
       </DialogTrigger>
 
       <DialogContent>
-        <CreateExercise
+        <EditExercise
           title="Create exercise"
           muscleGroups={muscleGroups}
           onCancel={() => setOpen(false)}

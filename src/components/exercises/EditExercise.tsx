@@ -40,7 +40,7 @@ type CreateExerciseProps = {
   onDelete?: () => void | Promise<void>;
 };
 
-export const CreateExercise: FC<CreateExerciseProps> = ({
+export const EditExercise: FC<CreateExerciseProps> = ({
   title,
   muscleGroups,
   initialValues,
