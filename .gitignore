@@ -11,3 +11,8 @@ dist-ssr
 __unconfig*
 todos.json
 .env
+
+# Playwright
+/test-results/
+/playwright-report/
+test-results/.last-run.json
