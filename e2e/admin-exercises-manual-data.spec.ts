@@ -1,9 +1,9 @@
 import type { Pool } from "pg";
 import { v7 as uuid7 } from "uuid";
 
-import { getDb, type DB } from "../../src/data/db";
-import { exercises, muscleGroup } from "../../src/drizzle/schema";
-import { createTestPool, expect, test, TEST_USER_ID } from "./auth";
+import { getDb, type DB } from "../src/data/db";
+import { exercises, muscleGroup } from "../src/drizzle/schema";
+import { createTestPool, expect, test, TEST_USER_ID } from "./fixtures/auth";
 
 let pool: Pool;
 let db: DB;
@@ -42,10 +42,10 @@ test("create an exercise with muscle groups", async ({ page }) => {
   const name = `Bench Press ${uuid7()}`;
 
   await page.goto("/app/admin/exercises");
-  await page.waitForLoadState("networkidle");
+  //await page.waitForLoadState("networkidle");
   await page.getByRole("button", { name: "Create Exercise" }).click();
 
-  const dialog = page.getByRole("dialog");
+  const dialog = await page.getByRole("dialog");
   await dialog.getByPlaceholder("Exercise name").fill(name);
 
   for (const muscleGroup of ["Chest", "Triceps"]) {
@@ -67,7 +67,7 @@ test("edit an exercise name", async ({ page }) => {
   await insertExercise(name);
 
   await page.goto("/app/admin/exercises");
-  await page.waitForLoadState("networkidle");
+  // await page.waitForLoadState("networkidle");
   await expect(page.getByText(name, { exact: true })).toBeVisible();
 
   await page.getByRole("button", { name: `Edit ${name}` }).click();
@@ -86,7 +86,7 @@ test("delete an exercise", async ({ page }) => {
   await insertExercise(name);
 
   await page.goto("/app/admin/exercises");
-  await page.waitForLoadState("networkidle");
+  // await page.waitForLoadState("networkidle");
   await expect(page.getByText(name, { exact: true })).toBeVisible();
 
   await page.getByRole("button", { name: `Edit ${name}` }).click();

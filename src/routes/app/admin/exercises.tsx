@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useHydrated } from "@tanstack/react-router";
 
 import { toast } from "sonner";
 
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/app/admin/exercises")({
 });
 
 function RouteComponent() {
-  const { data: exercises } = useSuspenseQuery(exercisesQueryOptions());
+  useSuspenseQuery(exercisesQueryOptions());
   const { data: muscleGroups } = useSuspenseQuery(muscleGroupsQueryOptions());
 
   return (
@@ -47,11 +47,12 @@ type CreateExerciseDialogProps = {
 const CreateExerciseDialog = ({ muscleGroups }: CreateExerciseDialogProps) => {
   const [open, setOpen] = useState(false);
   const queryClient = useQueryClient();
+  const hydrated = useHydrated();
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="secondary" className="cursor-pointer">
+        <Button disabled={!hydrated} variant="secondary" className="cursor-pointer">
           Create Exercise
         </Button>
       </DialogTrigger>
