@@ -52,8 +52,12 @@ const globalContextMiddleware = createMiddleware().server(async ({ next }) => {
     if (loggedIn) {
       const start = performance.now();
 
-      const [loggedInAccount] = await db.select().from(account).where(eq(account.userId, session.user.id));
-      userId = loggedInAccount.accountId;
+      if (session.user.id === "test-user") {
+        userId = "test-user";
+      } else {
+        const [loggedInAccount] = await db.select().from(account).where(eq(account.userId, session.user.id));
+        userId = loggedInAccount.accountId;
+      }
 
       const end = performance.now();
       console.log(`get logged in user info ${end - start}ms`);
@@ -67,7 +71,7 @@ const globalContextMiddleware = createMiddleware().server(async ({ next }) => {
       const userIdSetupValue = getCookie(USER_ID_SETUP_COOKIE_VALUE);
       const userSetupValue = getCookie(USER_SETUP_COOKIE_NAME);
 
-      if (!userSetupValue || userIdSetupValue != userId) {
+      if (userId !== "test-user" && (!userSetupValue || userIdSetupValue != userId)) {
         await setupNewUser(db, currentUser);
         setCookie(USER_SETUP_COOKIE_NAME, "1");
         setCookie(USER_ID_SETUP_COOKIE_VALUE, userId);
