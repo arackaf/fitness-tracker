@@ -11,7 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteRouteImport } from './routes/app/route'
-import { Route as HomeRouteImport } from './routes/home'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as ApiSplatRouteImport } from './routes/api/$'
 import { Route as AppIndexRouteImport } from './routes/app/index'
@@ -44,11 +43,6 @@ const IndexRoute = IndexRouteImport.update({
 const AppRouteRoute = AppRouteRouteImport.update({
   id: '/app',
   path: '/app',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HomeRoute = HomeRouteImport.update({
-  id: '/home',
-  path: '/home',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PricingRoute = PricingRouteImport.update({
@@ -181,7 +175,6 @@ const AppAdminWorkoutTemplatesEditIdIndexRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/app': typeof AppRouteRouteWithChildren
-  '/home': typeof HomeRoute
   '/pricing': typeof PricingRoute
   '/app/admin': typeof AppAdminRouteRouteWithChildren
   '/api/$': typeof ApiSplatRoute
@@ -208,7 +201,6 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/home': typeof HomeRoute
   '/pricing': typeof PricingRoute
   '/api/$': typeof ApiSplatRoute
   '/app': typeof AppIndexRoute
@@ -235,7 +227,6 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/app': typeof AppRouteRouteWithChildren
-  '/home': typeof HomeRoute
   '/pricing': typeof PricingRoute
   '/app/admin': typeof AppAdminRouteRouteWithChildren
   '/api/$': typeof ApiSplatRoute
@@ -265,7 +256,6 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/app'
-    | '/home'
     | '/pricing'
     | '/app/admin'
     | '/api/$'
@@ -292,7 +282,6 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/home'
     | '/pricing'
     | '/api/$'
     | '/app'
@@ -318,7 +307,6 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/app'
-    | '/home'
     | '/pricing'
     | '/app/admin'
     | '/api/$'
@@ -347,7 +335,6 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRouteRoute: typeof AppRouteRouteWithChildren
-  HomeRoute: typeof HomeRoute
   PricingRoute: typeof PricingRoute
   ApiSplatRoute: typeof ApiSplatRoute
   ApiAiCreateWorkoutTemplatesRoute: typeof ApiAiCreateWorkoutTemplatesRoute
@@ -367,13 +354,6 @@ declare module '@tanstack/react-router' {
       path: '/app'
       fullPath: '/app'
       preLoaderRoute: typeof AppRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/home': {
-      id: '/home'
-      path: '/home'
-      fullPath: '/home'
-      preLoaderRoute: typeof HomeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pricing': {
@@ -620,7 +600,6 @@ const AppRouteRouteWithChildren = AppRouteRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRouteRoute: AppRouteRouteWithChildren,
-  HomeRoute: HomeRoute,
   PricingRoute: PricingRoute,
   ApiSplatRoute: ApiSplatRoute,
   ApiAiCreateWorkoutTemplatesRoute: ApiAiCreateWorkoutTemplatesRoute,
