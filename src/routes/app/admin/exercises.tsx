@@ -1,4 +1,4 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 
@@ -72,6 +72,7 @@ type CreateExerciseDialogProps = {
 
 const CreateExerciseDialog = ({ muscleGroups }: CreateExerciseDialogProps) => {
   const [open, setOpen] = useState(false);
+  const queryClient = useQueryClient();
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -82,7 +83,14 @@ const CreateExerciseDialog = ({ muscleGroups }: CreateExerciseDialogProps) => {
       </DialogTrigger>
 
       <DialogContent>
-        <CreateExercise muscleGroups={muscleGroups} onCancel={() => setOpen(false)} onCreated={() => setOpen(false)} />
+        <CreateExercise
+          muscleGroups={muscleGroups}
+          onCancel={() => setOpen(false)}
+          onCreated={() => {
+            setOpen(false);
+            queryClient.invalidateQueries({ queryKey: exercisesQueryOptions().queryKey });
+          }}
+        />
       </DialogContent>
     </Dialog>
   );

@@ -162,13 +162,6 @@ export const CreateExercise: FC<CreateExerciseProps> = ({ muscleGroups, onCancel
 
         <form.Field
           name="selectedMuscleGroupIds"
-          validators={{
-            onSubmit: ({ value }) => {
-              if (value.length === 0) {
-                return "Select at least one muscle group";
-              }
-            },
-          }}
           children={field => {
             const availableMuscleGroups = muscleGroups.filter(group => !field.state.value.includes(group.id));
             const selectedMuscleGroups = muscleGroups.filter(group => field.state.value.includes(group.id));
@@ -213,7 +206,7 @@ export const CreateExercise: FC<CreateExerciseProps> = ({ muscleGroups, onCancel
               <Button type="button" variant="secondary" onClick={onCancel} disabled={isSubmitting}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={isSubmitting}>
+              <Button className="cursor-pointer" type="submit" disabled={isSubmitting}>
                 {isSubmitting ? "Creating..." : "Create Exercise"}
               </Button>
             </div>
