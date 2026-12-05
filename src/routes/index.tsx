@@ -35,7 +35,7 @@ function App() {
             </div>
             <div>
               <p className="text-2xl font-extrabold leading-none tracking-tight text-white md:text-3xl">
-                TanStack Jacked
+                Plates and Gains
               </p>
               <p className="mt-1 text-xs font-medium uppercase tracking-[0.18em] text-foreground/80">Workout Tracker</p>
             </div>
