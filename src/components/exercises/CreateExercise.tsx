@@ -27,9 +27,19 @@ type CreateExerciseProps = {
   initialValues?: Partial<ExerciseFormValues>;
   onSubmit: (values: ExerciseFormValues) => Promise<void>;
   onCancel: () => void;
+  canDelete?: boolean;
+  onDelete?: () => void;
 };
 
-export const CreateExercise: FC<CreateExerciseProps> = ({ title, muscleGroups, initialValues, onSubmit, onCancel }) => {
+export const CreateExercise: FC<CreateExerciseProps> = ({
+  title,
+  muscleGroups,
+  initialValues,
+  onSubmit,
+  onCancel,
+  canDelete = false,
+  onDelete,
+}) => {
   const form = useForm({
     defaultValues: {
       name: initialValues?.name ?? "",
@@ -185,13 +195,24 @@ export const CreateExercise: FC<CreateExerciseProps> = ({ title, muscleGroups, i
 
         <form.Subscribe selector={state => state.isSubmitting}>
           {isSubmitting => (
-            <div className="flex justify-end gap-2">
-              <Button type="button" variant="secondary" onClick={onCancel} disabled={isSubmitting}>
-                Cancel
-              </Button>
+            <div className="flex gap-2">
               <Button className="cursor-pointer" type="submit" disabled={isSubmitting}>
                 {isSubmitting ? "Saving..." : "Save"}
               </Button>
+              <Button type="button" variant="secondary" onClick={onCancel} disabled={isSubmitting}>
+                Cancel
+              </Button>
+              {canDelete ? (
+                <Button
+                  type="button"
+                  variant="destructive"
+                  className="ml-auto cursor-pointer"
+                  onClick={onDelete}
+                  disabled={isSubmitting}
+                >
+                  Delete
+                </Button>
+              ) : null}
             </div>
           )}
         </form.Subscribe>
