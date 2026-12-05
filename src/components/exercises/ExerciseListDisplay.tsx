@@ -59,12 +59,11 @@ export const ExerciseListDisplay: FC<ExerciseListDisplayProps> = props => {
               <Button
                 variant="ghost"
                 size="sm"
-                className="ml-auto cursor-pointer"
+                className="ml-auto cursor-pointer text-muted-foreground hover:text-foreground"
                 onClick={() => setEditingExercise(exercise)}
                 aria-label={`Edit ${exercise.name ?? "exercise"}`}
               >
                 <Pencil className="size-4" />
-                Edit
               </Button>
             </div>
           </Card>
