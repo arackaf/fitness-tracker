@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { createExercise, type CreateExerciseInput } from "@/data/exercises/create-exercise";
+import { deleteExercise } from "@/data/exercises/delete-exercise";
 import { getExercises } from "@/data/exercises/get-exercises";
 import { updateExercise } from "@/data/exercises/update-exercise";
 import { requireUserId } from "@/lib/server-auth";
@@ -42,6 +43,24 @@ export const editExercise = createServerFn({ method: "POST" })
     const userId = await requireUserId(context);
     const result = await updateExercise(context.db, { ...data, userId });
     return Response.json(result);
+  });
+
+export const deleteExerciseServerFn = createServerFn({ method: "POST" })
+  .validator((input: { id: number }) => input)
+  .handler(async ({ data, context }) => {
+    const userId = await requireUserId(context);
+
+    try {
+      await deleteExercise(context.db, { id: data.id, userId });
+    } catch (err) {
+      const error = err as Error & { cause?: Error };
+      return Response.json({
+        error: true,
+        message: error.cause?.message ?? error.message ?? "Unable to delete exercise",
+      });
+    }
+
+    return Response.json({ error: false });
   });
 
 export { exercisesQueryOptions } from "./exercises-query-options";

@@ -8,7 +8,12 @@ import { CreateExercise } from "@/components/exercises/CreateExercise";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useMuscleGroupLookup } from "@/lib/musclegroup-lookup";
-import { editExercise, exercisesQueryOptions, type CreateExerciseServerInput } from "@/server-functions/exercises";
+import {
+  deleteExerciseServerFn,
+  editExercise,
+  exercisesQueryOptions,
+  type CreateExerciseServerInput,
+} from "@/server-functions/exercises";
 
 type ExerciseListDisplayItem = {
   id: number;
@@ -86,6 +91,19 @@ export const ExerciseListDisplay: FC<ExerciseListDisplayProps> = props => {
                 muscleGroups: editingExercise.muscleGroups ?? [],
               }}
               onCancel={() => setEditingExercise(null)}
+              canDelete
+              onDelete={async () => {
+                const response = await deleteExerciseServerFn({ data: { id: editingExercise.id } });
+                const payload = (await response.json()) as { error?: boolean; message?: string };
+                if (payload.error) {
+                  toast.error(payload.message ?? "Unable to delete exercise", { position: "top-center" });
+                  return;
+                }
+
+                await queryClient.invalidateQueries({ queryKey: exercisesQueryOptions().queryKey });
+                toast.success("Exercise deleted", { position: "top-center" });
+                setEditingExercise(null);
+              }}
               onSubmit={async values => {
                 const response = await editExercise({ data: { id: editingExercise.id, ...values } });
                 const payload = (await response.json()) as { error?: boolean; message?: string };

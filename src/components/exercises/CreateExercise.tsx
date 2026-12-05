@@ -1,8 +1,17 @@
-import { type FC } from "react";
+import { useState, type FC } from "react";
 import { useForm } from "@tanstack/react-form";
 import { X } from "lucide-react";
 
 import { MuscleGroupSelector } from "@/components/MuscleGroupSelector";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -28,7 +37,7 @@ type CreateExerciseProps = {
   onSubmit: (values: ExerciseFormValues) => Promise<void>;
   onCancel: () => void;
   canDelete?: boolean;
-  onDelete?: () => void;
+  onDelete?: () => void | Promise<void>;
 };
 
 export const CreateExercise: FC<CreateExerciseProps> = ({
@@ -40,6 +49,19 @@ export const CreateExercise: FC<CreateExerciseProps> = ({
   canDelete = false,
   onDelete,
 }) => {
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const handleConfirmDelete = async () => {
+    setIsDeleting(true);
+    try {
+      await onDelete?.();
+    } finally {
+      setIsDeleting(false);
+      setConfirmDeleteOpen(false);
+    }
+  };
+
   const form = useForm({
     defaultValues: {
       name: initialValues?.name ?? "",
@@ -207,12 +229,35 @@ export const CreateExercise: FC<CreateExerciseProps> = ({
                   type="button"
                   variant="destructive"
                   className="ml-auto cursor-pointer"
-                  onClick={onDelete}
+                  onClick={() => setConfirmDeleteOpen(true)}
                   disabled={isSubmitting}
                 >
                   Delete
                 </Button>
               ) : null}
+
+              <AlertDialog open={confirmDeleteOpen} onOpenChange={open => !isDeleting && setConfirmDeleteOpen(open)}>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Delete exercise?</AlertDialogTitle>
+                    <AlertDialogDescription>Permanently delete {initialValues?.name}</AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel className="cursor-pointer" disabled={isDeleting}>
+                      Cancel
+                    </AlertDialogCancel>
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      className="cursor-pointer"
+                      onClick={handleConfirmDelete}
+                      disabled={isDeleting}
+                    >
+                      {isDeleting ? "Deleting..." : "Delete Exercise"}
+                    </Button>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </div>
           )}
         </form.Subscribe>
