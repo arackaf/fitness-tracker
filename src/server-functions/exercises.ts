@@ -10,12 +10,11 @@ export const getExercisesServerFn = createServerFn({ method: "GET" }).handler(as
   return getExercises(context.db, userId);
 });
 
-export type EditExerciseInput = {
-  id: number;
-  name: string;
-};
-
 export type CreateExerciseServerInput = Omit<CreateExerciseInput, "userId">;
+
+export type EditExerciseInput = Omit<CreateExerciseServerInput, "id"> & {
+  id: number;
+};
 
 export const createExerciseServerFn = createServerFn({ method: "POST" })
   .validator((input: CreateExerciseServerInput) => input)
@@ -41,7 +40,8 @@ export const editExercise = createServerFn({ method: "POST" })
   .validator((input: EditExerciseInput) => input)
   .handler(async ({ data, context }) => {
     const userId = await requireUserId(context);
-    await updateExercise(context.db, { ...data, userId });
+    const result = await updateExercise(context.db, { ...data, userId });
+    return Response.json(result);
   });
 
 export { exercisesQueryOptions } from "./exercises-query-options";

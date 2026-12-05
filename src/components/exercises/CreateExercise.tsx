@@ -1,8 +1,6 @@
 import { type FC } from "react";
 import { useForm } from "@tanstack/react-form";
-import { useQueryClient } from "@tanstack/react-query";
 import { X } from "lucide-react";
-import { toast } from "sonner";
 
 import { MuscleGroupSelector } from "@/components/MuscleGroupSelector";
 import { Badge } from "@/components/ui/badge";
@@ -12,59 +10,44 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import type { MuscleGroup } from "@/data/types";
-import {
-  createExerciseServerFn,
-  exercisesQueryOptions,
-  type CreateExerciseServerInput,
-} from "@/server-functions/exercises";
+import type { CreateExerciseServerInput } from "@/server-functions/exercises";
 
-type CreateExerciseProps = {
-  muscleGroups: MuscleGroup[];
-  onCancel: () => void;
-  onCreated: () => void;
+export type ExerciseFormValues = {
+  name: string;
+  description: string | null;
+  executionType: CreateExerciseServerInput["executionType"];
+  isCompound: boolean;
+  isBodyweight: boolean;
+  muscleGroups: number[];
 };
 
-export const CreateExercise: FC<CreateExerciseProps> = ({ muscleGroups, onCancel, onCreated }) => {
-  const queryClient = useQueryClient();
+type CreateExerciseProps = {
+  title: string;
+  muscleGroups: MuscleGroup[];
+  initialValues?: Partial<ExerciseFormValues>;
+  onSubmit: (values: ExerciseFormValues) => Promise<void>;
+  onCancel: () => void;
+};
+
+export const CreateExercise: FC<CreateExerciseProps> = ({ title, muscleGroups, initialValues, onSubmit, onCancel }) => {
   const form = useForm({
     defaultValues: {
-      name: "",
-      description: "",
-      executionType: "repetition" as CreateExerciseServerInput["executionType"],
-      isCompound: false,
-      isBodyweight: false,
-      selectedMuscleGroupIds: [] as number[],
+      name: initialValues?.name ?? "",
+      description: initialValues?.description ?? "",
+      executionType: initialValues?.executionType ?? ("repetition" as CreateExerciseServerInput["executionType"]),
+      isCompound: initialValues?.isCompound ?? false,
+      isBodyweight: initialValues?.isBodyweight ?? false,
+      selectedMuscleGroupIds: initialValues?.muscleGroups ?? ([] as number[]),
     },
     onSubmit: async ({ value }) => {
-      const response = await createExerciseServerFn({
-        data: {
-          name: value.name.trim(),
-          description: value.description.trim() || null,
-          muscleGroups: value.selectedMuscleGroupIds,
-          isCompound: value.isCompound,
-          isBodyweight: value.isBodyweight,
-          executionType: value.executionType,
-        },
+      await onSubmit({
+        name: value.name.trim(),
+        description: value.description.trim() || null,
+        muscleGroups: value.selectedMuscleGroupIds,
+        isCompound: value.isCompound,
+        isBodyweight: value.isBodyweight,
+        executionType: value.executionType,
       });
-
-      if (response.status === 403) {
-        toast.error("ERROR");
-        return;
-      }
-
-      const payload = (await response.json()) as {
-        error?: boolean;
-        message?: string;
-      };
-
-      if (payload.error) {
-        toast.error(payload.message ?? "Unable to create exercise", { position: "top-center" });
-        return;
-      }
-
-      await queryClient.invalidateQueries({ queryKey: exercisesQueryOptions().queryKey });
-      toast.success("Exercise created", { position: "top-center" });
-      onCreated();
     },
   });
 
@@ -77,7 +60,7 @@ export const CreateExercise: FC<CreateExerciseProps> = ({ muscleGroups, onCancel
   return (
     <>
       <div className="space-y-1">
-        <h2 className="text-lg font-semibold leading-none">Create exercise</h2>
+        <h2 className="text-lg font-semibold leading-none">{title}</h2>
       </div>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
@@ -207,7 +190,7 @@ export const CreateExercise: FC<CreateExerciseProps> = ({ muscleGroups, onCancel
                 Cancel
               </Button>
               <Button className="cursor-pointer" type="submit" disabled={isSubmitting}>
-                {isSubmitting ? "Creating..." : "Create Exercise"}
+                {isSubmitting ? "Saving..." : "Save"}
               </Button>
             </div>
           )}
