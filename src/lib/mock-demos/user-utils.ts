@@ -3,8 +3,6 @@ import { getUsers, type User } from "./library";
 export async function highestEarners() {
   const users = await getUsers();
 
-  console.log({ users });
-
   let highestEarners: User[] = [];
 
   for (const user of users) {
