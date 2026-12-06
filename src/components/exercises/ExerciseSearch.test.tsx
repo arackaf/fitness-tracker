@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import { ExerciseSearch, type SelectedExercise } from "./ExerciseSearch";
@@ -54,14 +54,24 @@ const typeSearch = (value: string) => {
   return input;
 };
 
+// Types and then jumps past the debounce delay
+const searchFor = async (value: string) => {
+  const input = typeSearch(value);
+  await act(() => vi.advanceTimersByTimeAsync(300));
+  return input;
+};
+
 describe("ExerciseSearch", () => {
   beforeEach(() => {
+    // shouldAdvanceTime keeps RTL's async utils (findBy/waitFor) and Radix working under fake timers
+    vi.useFakeTimers({ shouldAdvanceTime: true });
     searchExercisesServerFn.mockReset();
     searchExercisesServerFn.mockResolvedValue(exercises);
   });
 
   afterEach(() => {
     cleanup();
+    vi.useRealTimers();
   });
 
   it("shows a placeholder label when nothing is selected", () => {
@@ -86,9 +96,12 @@ describe("ExerciseSearch", () => {
     renderSearch();
     typeSearch("  pu  ");
 
+    // shouldAdvanceTime also moves the clock with real time, so leave margin rather than testing at 299ms
+    await act(() => vi.advanceTimersByTimeAsync(200));
     expect(searchExercisesServerFn).not.toHaveBeenCalled();
 
-    await waitFor(() => expect(searchExercisesServerFn).toHaveBeenCalledTimes(1));
+    await act(() => vi.advanceTimersByTimeAsync(100));
+    expect(searchExercisesServerFn).toHaveBeenCalledTimes(1);
     expect(searchExercisesServerFn).toHaveBeenCalledWith({ data: { search: "pu" } });
   });
 
@@ -100,9 +113,7 @@ describe("ExerciseSearch", () => {
     fireEvent.change(input, { target: { value: "be" } });
     fireEvent.change(input, { target: { value: "ben" } });
 
-    await waitFor(() => expect(searchExercisesServerFn).toHaveBeenCalled());
-    // Give any stray timers a chance to fire
-    await new Promise(r => setTimeout(r, 400));
+    await act(() => vi.advanceTimersByTimeAsync(1000));
 
     expect(searchExercisesServerFn).toHaveBeenCalledTimes(1);
     expect(searchExercisesServerFn).toHaveBeenCalledWith({ data: { search: "ben" } });
@@ -119,7 +130,7 @@ describe("ExerciseSearch", () => {
 
   it("groups results by capitalized, sorted muscle group names", async () => {
     renderSearch();
-    typeSearch("x");
+    await searchFor("x");
 
     await screen.findByText("Push Up");
 
@@ -129,7 +140,7 @@ describe("ExerciseSearch", () => {
 
   it("sorts options alphabetically within a group", async () => {
     renderSearch();
-    typeSearch("x");
+    await searchFor("x");
 
     await screen.findByText("Push Up");
 
@@ -142,7 +153,7 @@ describe("ExerciseSearch", () => {
 
   it("puts exercises with no known muscle groups under Ungrouped", async () => {
     renderSearch();
-    typeSearch("x");
+    await searchFor("x");
 
     await screen.findByText("Mystery Move");
 
@@ -153,7 +164,7 @@ describe("ExerciseSearch", () => {
 
   it("omits excluded exercises", async () => {
     renderSearch({ excludeExercises: [10, 12] });
-    typeSearch("x");
+    await searchFor("x");
 
     await screen.findByText("Bench Press");
 
@@ -164,7 +175,7 @@ describe("ExerciseSearch", () => {
   it("shows a no-results message when the search returns nothing", async () => {
     searchExercisesServerFn.mockResolvedValue([]);
     renderSearch();
-    typeSearch("zzz");
+    await searchFor("zzz");
 
     expect(await screen.findByText("No exercises found.")).toBeInTheDocument();
   });
@@ -172,14 +183,14 @@ describe("ExerciseSearch", () => {
   it("shows a searching message while the first request is in flight", async () => {
     searchExercisesServerFn.mockReturnValue(new Promise(() => {}));
     renderSearch();
-    typeSearch("zzz");
+    await searchFor("zzz");
 
     expect(await screen.findByText("Searching...")).toBeInTheDocument();
   });
 
   it("calls onSelect with the chosen exercise and closes the popover", async () => {
     const { onSelect } = renderSearch();
-    typeSearch("x");
+    await searchFor("x");
 
     fireEvent.click(await screen.findByText("Row"));
 
@@ -189,7 +200,7 @@ describe("ExerciseSearch", () => {
 
   it("marks the selected exercise with a visible check", async () => {
     renderSearch({ selectedExercise: { id: 12, name: "Row" } });
-    typeSearch("x");
+    await searchFor("x");
 
     const rowOption = (await screen.findByText("Row", { selector: "[role=option] span" })).closest("[role=option]")!;
     const pushOption = screen.getByText("Push Up").closest("[role=option]")!;
