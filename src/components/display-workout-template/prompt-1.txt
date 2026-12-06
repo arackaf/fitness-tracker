@@ -1,0 +1,5 @@
+ @src/components/display-workout-template/DisplayReps.test.ts Add me the following tests, but without any implementation.
+
+  Test 4 sets of push-ups, to failure, displays "To failure"
+
+  Test 4 compound sets of push-ups and also pull-ups, both to failure, display "To failure"
