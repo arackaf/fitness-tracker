@@ -19,6 +19,19 @@ const getDisplayMeasurement = (exercise: Exercise, measurement: Measurement) => 
 };
 
 export const getDisplayReps = (segment: TemplateSegmentWithExercises) => {
+  const allSetsToFailureNoWeight =
+    segment.exercises.length > 0 &&
+    segment.exercises.every(
+      exercise =>
+        exercise.executionType === "repetition" &&
+        exercise.measurements.length > 0 &&
+        exercise.measurements.every(m => m.repsToFailure && !m.weightUsed),
+    );
+
+  if (allSetsToFailureNoWeight) {
+    return "To failure";
+  }
+
   const measurementDisplayByExercise = segment.exercises.map(exercise =>
     exercise.measurements.map(measurement => getDisplayMeasurement(exercise, measurement)),
   );

@@ -86,6 +86,34 @@ describe("Reps no weight", function () {
 });
 
 describe("Reps to failure", function () {
+  test("Push-ups 4 sets, all to failure", () => {
+    expect(
+      getDisplayReps(
+        constructSegment([
+          [
+            pushup,
+            [{ repsToFailure: true }, { repsToFailure: true }, { repsToFailure: true }, { repsToFailure: true }],
+          ],
+        ]),
+      ),
+    ).toBe("To failure");
+  });
+  test("Push-ups and Pull-ups 4 compound sets, all to failure", () => {
+    expect(
+      getDisplayReps(
+        constructSegment([
+          [
+            pushup,
+            [{ repsToFailure: true }, { repsToFailure: true }, { repsToFailure: true }, { repsToFailure: true }],
+          ],
+          [
+            pullUp,
+            [{ repsToFailure: true }, { repsToFailure: true }, { repsToFailure: true }, { repsToFailure: true }],
+          ],
+        ]),
+      ),
+    ).toBe("To failure");
+  });
   test("Push-ups 4 sets, some to failure", () => {
     expect(
       getDisplayReps(
