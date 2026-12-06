@@ -1,0 +1,5 @@
+write tests for @src/components/exercises/ExerciseSearch.tsx
+
+Two things to know:
+- Real timers, not fake ones: these tests wait out the actual 300ms delay. The rapid-typing test also waits an extra 400ms to make sure no second request fires. The whole file still runs in about 1.4s. I avoided fake timers because they tend to clash with React Query and Radix.
+- Brittle selectors: a few tests find group headings through cmdk's built-in attributes ([cmdk-group-heading], [cmdk-group]). If cmdk changes those, these tests will break.
