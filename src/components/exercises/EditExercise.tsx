@@ -1,10 +1,17 @@
-import { type FC } from "react";
+import { useState, type FC } from "react";
 import { useForm } from "@tanstack/react-form";
-import { useQueryClient } from "@tanstack/react-query";
 import { X } from "lucide-react";
-import { toast } from "sonner";
 
 import { MuscleGroupSelector } from "@/components/MuscleGroupSelector";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -12,59 +19,67 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import type { MuscleGroup } from "@/data/types";
-import {
-  createExerciseServerFn,
-  exercisesQueryOptions,
-  type CreateExerciseServerInput,
-} from "@/server-functions/exercises";
+import type { CreateExerciseServerInput } from "@/server-functions/exercises";
 
-type CreateExerciseProps = {
-  muscleGroups: MuscleGroup[];
-  onCancel: () => void;
-  onCreated: () => void;
+export type ExerciseFormValues = {
+  name: string;
+  description: string | null;
+  executionType: CreateExerciseServerInput["executionType"];
+  isCompound: boolean;
+  isBodyweight: boolean;
+  muscleGroups: number[];
 };
 
-export const CreateExercise: FC<CreateExerciseProps> = ({ muscleGroups, onCancel, onCreated }) => {
-  const queryClient = useQueryClient();
+type CreateExerciseProps = {
+  title: string;
+  muscleGroups: MuscleGroup[];
+  initialValues?: Partial<ExerciseFormValues>;
+  onSubmit: (values: ExerciseFormValues) => Promise<void>;
+  onCancel: () => void;
+  canDelete?: boolean;
+  onDelete?: () => void | Promise<void>;
+};
+
+export const EditExercise: FC<CreateExerciseProps> = ({
+  title,
+  muscleGroups,
+  initialValues,
+  onSubmit,
+  onCancel,
+  canDelete = false,
+  onDelete,
+}) => {
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const handleConfirmDelete = async () => {
+    setIsDeleting(true);
+    try {
+      await onDelete?.();
+    } finally {
+      setIsDeleting(false);
+      setConfirmDeleteOpen(false);
+    }
+  };
+
   const form = useForm({
     defaultValues: {
-      name: "",
-      description: "",
-      executionType: "repetition" as CreateExerciseServerInput["executionType"],
-      isCompound: false,
-      isBodyweight: false,
-      selectedMuscleGroupIds: [] as number[],
+      name: initialValues?.name ?? "",
+      description: initialValues?.description ?? "",
+      executionType: initialValues?.executionType ?? ("repetition" as CreateExerciseServerInput["executionType"]),
+      isCompound: initialValues?.isCompound ?? false,
+      isBodyweight: initialValues?.isBodyweight ?? false,
+      selectedMuscleGroupIds: initialValues?.muscleGroups ?? ([] as number[]),
     },
     onSubmit: async ({ value }) => {
-      const response = await createExerciseServerFn({
-        data: {
-          name: value.name.trim(),
-          description: value.description.trim() || null,
-          muscleGroups: value.selectedMuscleGroupIds,
-          isCompound: value.isCompound,
-          isBodyweight: value.isBodyweight,
-          executionType: value.executionType,
-        },
+      await onSubmit({
+        name: value.name.trim(),
+        description: value.description.trim() || null,
+        muscleGroups: value.selectedMuscleGroupIds,
+        isCompound: value.isCompound,
+        isBodyweight: value.isBodyweight,
+        executionType: value.executionType,
       });
-
-      if (response.status === 403) {
-        toast.error("ERROR");
-        return;
-      }
-
-      const payload = (await response.json()) as {
-        error?: boolean;
-        message?: string;
-      };
-
-      if (payload.error) {
-        toast.error(payload.message ?? "Unable to create exercise", { position: "top-center" });
-        return;
-      }
-
-      await queryClient.invalidateQueries({ queryKey: exercisesQueryOptions().queryKey });
-      toast.success("Exercise created", { position: "top-center" });
-      onCreated();
     },
   });
 
@@ -77,7 +92,7 @@ export const CreateExercise: FC<CreateExerciseProps> = ({ muscleGroups, onCancel
   return (
     <>
       <div className="space-y-1">
-        <h2 className="text-lg font-semibold leading-none">Create exercise</h2>
+        <h2 className="text-lg font-semibold leading-none">{title}</h2>
       </div>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
@@ -162,13 +177,6 @@ export const CreateExercise: FC<CreateExerciseProps> = ({ muscleGroups, onCancel
 
         <form.Field
           name="selectedMuscleGroupIds"
-          validators={{
-            onSubmit: ({ value }) => {
-              if (value.length === 0) {
-                return "Select at least one muscle group";
-              }
-            },
-          }}
           children={field => {
             const availableMuscleGroups = muscleGroups.filter(group => !field.state.value.includes(group.id));
             const selectedMuscleGroups = muscleGroups.filter(group => field.state.value.includes(group.id));
@@ -209,13 +217,47 @@ export const CreateExercise: FC<CreateExerciseProps> = ({ muscleGroups, onCancel
 
         <form.Subscribe selector={state => state.isSubmitting}>
           {isSubmitting => (
-            <div className="flex justify-end gap-2">
+            <div className="flex gap-2">
+              <Button className="cursor-pointer" type="submit" disabled={isSubmitting}>
+                {isSubmitting ? "Saving..." : "Save"}
+              </Button>
               <Button type="button" variant="secondary" onClick={onCancel} disabled={isSubmitting}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={isSubmitting}>
-                {isSubmitting ? "Creating..." : "Create Exercise"}
-              </Button>
+              {canDelete ? (
+                <Button
+                  type="button"
+                  variant="destructive"
+                  className="ml-auto cursor-pointer"
+                  onClick={() => setConfirmDeleteOpen(true)}
+                  disabled={isSubmitting}
+                >
+                  Delete
+                </Button>
+              ) : null}
+
+              <AlertDialog open={confirmDeleteOpen} onOpenChange={open => !isDeleting && setConfirmDeleteOpen(open)}>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Delete exercise?</AlertDialogTitle>
+                    <AlertDialogDescription>Permanently delete {initialValues?.name}</AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel className="cursor-pointer" disabled={isDeleting}>
+                      Cancel
+                    </AlertDialogCancel>
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      className="cursor-pointer"
+                      onClick={handleConfirmDelete}
+                      disabled={isDeleting}
+                    >
+                      {isDeleting ? "Deleting..." : "Delete Exercise"}
+                    </Button>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </div>
           )}
         </form.Subscribe>
