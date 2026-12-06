@@ -63,8 +63,8 @@ const searchFor = async (value: string) => {
 
 describe("ExerciseSearch", () => {
   beforeEach(() => {
-    // shouldAdvanceTime keeps RTL's async utils (findBy/waitFor) and Radix working under fake timers
-    vi.useFakeTimers({ shouldAdvanceTime: true });
+    // Fully manual clock by default, so debounce boundaries can be tested exactly
+    vi.useFakeTimers();
     searchExercisesServerFn.mockReset();
     searchExercisesServerFn.mockResolvedValue(exercises);
   });
@@ -96,11 +96,10 @@ describe("ExerciseSearch", () => {
     renderSearch();
     typeSearch("  pu  ");
 
-    // shouldAdvanceTime also moves the clock with real time, so leave margin rather than testing at 299ms
-    await act(() => vi.advanceTimersByTimeAsync(200));
+    await act(() => vi.advanceTimersByTimeAsync(299));
     expect(searchExercisesServerFn).not.toHaveBeenCalled();
 
-    await act(() => vi.advanceTimersByTimeAsync(100));
+    await act(() => vi.advanceTimersByTimeAsync(1));
     expect(searchExercisesServerFn).toHaveBeenCalledTimes(1);
     expect(searchExercisesServerFn).toHaveBeenCalledWith({ data: { search: "pu" } });
   });
@@ -128,85 +127,94 @@ describe("ExerciseSearch", () => {
     expect(searchExercisesServerFn).toHaveBeenCalledWith({ data: { search: "row" } });
   });
 
-  it("groups results by capitalized, sorted muscle group names", async () => {
-    renderSearch();
-    await searchFor("x");
+  describe("search results", () => {
+    beforeEach(() => {
+      // These tests just need a search to run and resolve. shouldAdvanceTime lets the clock tick with
+      // real time so RTL's findBy/waitFor polling and Radix's internal timers don't stall.
+      vi.useRealTimers();
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+    });
 
-    await screen.findByText("Push Up");
+    it("groups results by capitalized, sorted muscle group names", async () => {
+      renderSearch();
+      await searchFor("x");
 
-    const headings = Array.from(document.querySelectorAll("[cmdk-group-heading]")).map(h => h.textContent);
-    expect(headings).toEqual(["Back", "Chest, Triceps", "Ungrouped"]);
-  });
+      await screen.findByText("Push Up");
 
-  it("sorts options alphabetically within a group", async () => {
-    renderSearch();
-    await searchFor("x");
+      const headings = Array.from(document.querySelectorAll("[cmdk-group-heading]")).map(h => h.textContent);
+      expect(headings).toEqual(["Back", "Chest, Triceps", "Ungrouped"]);
+    });
 
-    await screen.findByText("Push Up");
+    it("sorts options alphabetically within a group", async () => {
+      renderSearch();
+      await searchFor("x");
 
-    const group = screen.getByText("Chest, Triceps", { selector: "[cmdk-group-heading]" }).closest("[cmdk-group]")!;
-    const names = within(group as HTMLElement)
-      .getAllByRole("option")
-      .map(o => o.querySelector("span")?.textContent);
-    expect(names).toEqual(["Bench Press", "Push Up"]);
-  });
+      await screen.findByText("Push Up");
 
-  it("puts exercises with no known muscle groups under Ungrouped", async () => {
-    renderSearch();
-    await searchFor("x");
+      const group = screen.getByText("Chest, Triceps", { selector: "[cmdk-group-heading]" }).closest("[cmdk-group]")!;
+      const names = within(group as HTMLElement)
+        .getAllByRole("option")
+        .map(o => o.querySelector("span")?.textContent);
+      expect(names).toEqual(["Bench Press", "Push Up"]);
+    });
 
-    await screen.findByText("Mystery Move");
+    it("puts exercises with no known muscle groups under Ungrouped", async () => {
+      renderSearch();
+      await searchFor("x");
 
-    const group = screen.getByText("Ungrouped", { selector: "[cmdk-group-heading]" }).closest("[cmdk-group]")!;
-    expect(within(group as HTMLElement).getByText("Mystery Move")).toBeInTheDocument();
-    expect(within(group as HTMLElement).getByText("Unknown Group Move")).toBeInTheDocument();
-  });
+      await screen.findByText("Mystery Move");
 
-  it("omits excluded exercises", async () => {
-    renderSearch({ excludeExercises: [10, 12] });
-    await searchFor("x");
+      const group = screen.getByText("Ungrouped", { selector: "[cmdk-group-heading]" }).closest("[cmdk-group]")!;
+      expect(within(group as HTMLElement).getByText("Mystery Move")).toBeInTheDocument();
+      expect(within(group as HTMLElement).getByText("Unknown Group Move")).toBeInTheDocument();
+    });
 
-    await screen.findByText("Bench Press");
+    it("omits excluded exercises", async () => {
+      renderSearch({ excludeExercises: [10, 12] });
+      await searchFor("x");
 
-    expect(screen.queryByText("Push Up")).not.toBeInTheDocument();
-    expect(screen.queryByText("Row")).not.toBeInTheDocument();
-  });
+      await screen.findByText("Bench Press");
 
-  it("shows a no-results message when the search returns nothing", async () => {
-    searchExercisesServerFn.mockResolvedValue([]);
-    renderSearch();
-    await searchFor("zzz");
+      expect(screen.queryByText("Push Up")).not.toBeInTheDocument();
+      expect(screen.queryByText("Row")).not.toBeInTheDocument();
+    });
 
-    expect(await screen.findByText("No exercises found.")).toBeInTheDocument();
-  });
+    it("shows a no-results message when the search returns nothing", async () => {
+      searchExercisesServerFn.mockResolvedValue([]);
+      renderSearch();
+      await searchFor("zzz");
 
-  it("shows a searching message while the first request is in flight", async () => {
-    searchExercisesServerFn.mockReturnValue(new Promise(() => {}));
-    renderSearch();
-    await searchFor("zzz");
+      expect(await screen.findByText("No exercises found.")).toBeInTheDocument();
+    });
 
-    expect(await screen.findByText("Searching...")).toBeInTheDocument();
-  });
+    it("shows a searching message while the first request is in flight", async () => {
+      searchExercisesServerFn.mockReturnValue(new Promise(() => {}));
+      renderSearch();
+      await searchFor("zzz");
 
-  it("calls onSelect with the chosen exercise and closes the popover", async () => {
-    const { onSelect } = renderSearch();
-    await searchFor("x");
+      expect(await screen.findByText("Searching...")).toBeInTheDocument();
+    });
 
-    fireEvent.click(await screen.findByText("Row"));
+    it("calls onSelect with the chosen exercise and closes the popover", async () => {
+      const { onSelect } = renderSearch();
+      await searchFor("x");
 
-    expect(onSelect).toHaveBeenCalledWith({ id: 12, name: "Row" });
-    await waitFor(() => expect(screen.queryByTestId("exercise-search-input")).not.toBeInTheDocument());
-  });
+      fireEvent.click(await screen.findByText("Row"));
 
-  it("marks the selected exercise with a visible check", async () => {
-    renderSearch({ selectedExercise: { id: 12, name: "Row" } });
-    await searchFor("x");
+      expect(onSelect).toHaveBeenCalledWith({ id: 12, name: "Row" });
+      await waitFor(() => expect(screen.queryByTestId("exercise-search-input")).not.toBeInTheDocument());
+    });
 
-    const rowOption = (await screen.findByText("Row", { selector: "[role=option] span" })).closest("[role=option]")!;
-    const pushOption = screen.getByText("Push Up").closest("[role=option]")!;
+    it("marks the selected exercise with a visible check", async () => {
+      renderSearch({ selectedExercise: { id: 12, name: "Row" } });
+      await searchFor("x");
 
-    expect(rowOption.querySelector("svg")).toHaveClass("opacity-100");
-    expect(pushOption.querySelector("svg")).toHaveClass("opacity-0");
+      const rowOption = (await screen.findByText("Row", { selector: "[role=option] span" })).closest("[role=option]")!;
+      const pushOption = screen.getByText("Push Up").closest("[role=option]")!;
+
+      expect(rowOption.querySelector("svg")).toHaveClass("opacity-100");
+      expect(pushOption.querySelector("svg")).toHaveClass("opacity-0");
+    });
   });
 
   it("renders a hidden input holding the selected id", () => {

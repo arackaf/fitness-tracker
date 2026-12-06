@@ -9,3 +9,7 @@ VERSION TWO
 ❯ switch to fake timers, but with the {shouldAdvanceTime: true} (or whatever it's called) as needed for async RTL or Radix
 
 Catch with this option: because the fake clock also moves with real time, a check right at the edge can't be reliable. My first version asserted "not called yet" at 299ms, and it failed every run because rendering had already pushed the clock past 300ms. The test now checks at 200ms (not called) and then at 300ms (called), with a comment explaining the gap. If you want an exact 299/300 check, it needs plain vi.useFakeTimers() in that one test.
+
+VERSION THREE 
+
+❯  Let's use shouldAdvanceTime more selectively. Leave it off when testing debounce boundaries, but turn it on when we just want to trigger a search
