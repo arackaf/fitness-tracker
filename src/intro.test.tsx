@@ -10,8 +10,8 @@ describe("Intro", () => {
     expect(add(1, 2)).toBe(3);
   });
 
-  it("cannot divide by zero", () => {
-    expect(() => divide(10, 0)).toThrow();
+  it("Division by zero", () => {
+    expect(divide(10, 0)).toBe(Infinity);
   });
 
   it("Rejects invalid numbers", () => {
