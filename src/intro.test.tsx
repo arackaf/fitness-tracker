@@ -1,6 +1,23 @@
 import { describe, expect, it } from "vitest";
 import { add, divide } from "./math";
 
+/* 
+  TODO:
+
+    Show test scripts
+    Show key shortcuts in watch mode
+
+    Key	Action
+      a	Rerun all tests
+  Enter	Rerun tests
+      f	Rerun only failed tests
+      p	Filter by test filename
+      t	Filter by test name (regular expression)
+      u	Update failed snapshots
+      h	Display help
+      q	Quit watch mode
+*/
+
 describe("Intro", () => {
   it("Is the simplest and dumbest possible test", () => {
     // todo
