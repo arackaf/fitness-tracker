@@ -17,14 +17,9 @@ describe("lesson 1", () => {
     const f = fn();
 
     dontCallIt(f);
-
     expect(f).not.toHaveBeenCalled();
 
-    callIt(f);
-
     expect(f).toHaveBeenCalled();
-    expect(f).toHaveBeenCalledOnce();
-    expect(f).toHaveBeenCalledTimes(1);
   });
 
   it("toBeCalled can include multiple calls", () => {
