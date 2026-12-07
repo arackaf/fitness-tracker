@@ -14,10 +14,6 @@ describe("Intro", () => {
     expect(divide(10, 0)).toBe(Infinity);
   });
 
-  it("Rejects invalid numbers", () => {
-    expect(add(NaN, 2)).toBe(NaN);
-  });
-
   it("Rejects NaN", () => {
     expect(add(NaN, 2)).toBeNaN();
   });
