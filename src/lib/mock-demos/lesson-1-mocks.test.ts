@@ -17,6 +17,7 @@ describe("lesson 1", () => {
     const f = fn();
 
     dontCallIt(f);
+    expect(f).not.toHaveBeenCalled();
 
     expect(f).toHaveBeenCalled();
   });
