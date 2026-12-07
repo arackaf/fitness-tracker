@@ -27,7 +27,7 @@ describe("Intro", () => {
     // todo
   });
 
-  it("cannot divide by zero", () => {
+  it("Division by zero", () => {
     // todo
   });
 
