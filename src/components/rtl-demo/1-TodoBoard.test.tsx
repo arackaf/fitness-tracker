@@ -12,7 +12,7 @@ vi.mock("@tanstack/react-router", () => ({
 import { TodoBoard } from "./TodoBoard";
 import type { TodoStatus } from "./types";
 
-async function renderTodoBoard() {
+function renderTodoBoard() {
   return render(<TodoBoard />);
 }
 
@@ -22,7 +22,7 @@ describe("TodoBoard", () => {
   });
 
   it("Renders the header", async () => {
-    await renderTodoBoard();
+    renderTodoBoard();
 
     screen.getByText("RTL Todos");
     expect(() => screen.getByText("XXX")).toThrow();
@@ -31,7 +31,7 @@ describe("TodoBoard", () => {
   });
 
   it("Disables save when the name is empty", async () => {
-    await renderTodoBoard();
+    renderTodoBoard();
 
     fireEvent.click(screen.getByRole("button", { name: "New Todo" }));
 
@@ -43,7 +43,7 @@ describe("TodoBoard", () => {
   });
 
   it("Adds a new todo to the matching status column", async () => {
-    await renderTodoBoard();
+    renderTodoBoard();
 
     fireEvent.click(screen.getByRole("button", { name: "New Todo" }));
     const dialog = screen.getByRole("dialog");
@@ -61,7 +61,7 @@ describe("TodoBoard", () => {
   });
 
   it("Renders a Home link to /", async () => {
-    await renderTodoBoard();
+    renderTodoBoard();
 
     const link = screen.getByRole("link", { name: "Home" });
     expect(link).toHaveAttribute("href", "/");
@@ -80,7 +80,7 @@ describe("TodoBoard", () => {
   }
 
   it("Moves a todo to the new status column after editing its status", async () => {
-    await renderTodoBoard();
+    renderTodoBoard();
 
     addTodo("Write tests", "PENDING");
 
