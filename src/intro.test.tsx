@@ -19,7 +19,7 @@ import { add, divide } from "./math";
 */
 
 describe("Intro", () => {
-  it("Is the simplest and dumbest possible test", () => {
+  it.skip("Is the simplest and dumbest possible test", () => {
     // todo
   });
 
