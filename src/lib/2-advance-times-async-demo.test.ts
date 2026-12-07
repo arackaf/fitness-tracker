@@ -18,7 +18,7 @@ describe("demo async", () => {
     vi.useFakeTimers();
   });
 
-  it("sync", () => {
+  it("sync - which is wrong", () => {
     const obj = foo(1000);
 
     vi.advanceTimersByTime(1000);
@@ -32,15 +32,5 @@ describe("demo async", () => {
     await vi.advanceTimersByTimeAsync(1000);
 
     expect(obj.status).toBe("complete");
-  });
-
-  it("sync 2", async () => {
-    const obj1 = foo(500);
-    const obj2 = foo(1000);
-
-    vi.advanceTimersByTime(1000);
-
-    expect(obj1.status).toBe("loading");
-    expect(obj2.status).toBe("loading");
   });
 });
