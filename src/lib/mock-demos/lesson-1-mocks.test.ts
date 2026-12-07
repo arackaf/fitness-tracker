@@ -19,6 +19,7 @@ describe("lesson 1", () => {
     dontCallIt(f);
     expect(f).not.toHaveBeenCalled();
 
+    callIt(f);
     expect(f).toHaveBeenCalled();
   });
 
