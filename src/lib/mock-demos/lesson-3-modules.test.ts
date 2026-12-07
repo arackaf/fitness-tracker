@@ -4,21 +4,23 @@ import { getUsers } from "./library";
 
 vi.mock("./library");
 
+const mockedUsers = [
+  { id: 1, name: "John", earnings: 100 },
+  { id: 2, name: "Marc", earnings: 500 },
+  { id: 3, name: "Jim", earnings: 300 },
+];
+
 describe("lesson 3", () => {
   beforeEach(() => {
     vi.resetAllMocks();
 
-    vi.mocked(getUsers).mockReturnValue(
-      Promise.resolve([
-        { id: 1, name: "John", earnings: 100 },
-        { id: 2, name: "Adam", earnings: 500 },
-        { id: 3, name: "Jim", earnings: 300 },
-      ]),
-    );
+    vi.mocked(getUsers).mockReturnValue(Promise.resolve(mockedUsers));
   });
 
   it("test 1", async () => {
     const result = await highestEarners();
-    expect(result).toEqual([{ id: 2, name: "Adam", earnings: 500 }]);
+
+    expect(vi.mocked(getUsers)).toHaveBeenCalled();
+    expect(result).toEqual([{ id: 2, name: "Marc", earnings: 500 }]);
   });
 });
