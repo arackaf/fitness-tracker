@@ -31,10 +31,6 @@ describe("Intro", () => {
     // todo
   });
 
-  it("Rejects invalid numbers", () => {
-    // todo
-  });
-
   it("Rejects NaN", () => {
     // todo
   });
