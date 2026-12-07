@@ -30,3 +30,19 @@ export type User = {
 export async function getUsers() {
   return (await fetch("https://not-valid.com/api/foo/baj")).json() as Promise<User[]>;
 }
+
+export async function highestEarnersBad() {
+  const users = await getUsers();
+
+  let highestEarners: User[] = [];
+
+  for (const user of users) {
+    if (!highestEarners.length || user.earnings > highestEarners[0].earnings) {
+      highestEarners = [user];
+    } else if (user.earnings === highestEarners[0].earnings) {
+      highestEarners.push(user);
+    }
+  }
+
+  return highestEarners;
+}
