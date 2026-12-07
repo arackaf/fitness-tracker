@@ -40,10 +40,12 @@ function renderExercisesHook() {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  );
-  return renderHook(() => useExercisesWithMuscleGroups(), { wrapper });
+
+  return renderHook(() => useExercisesWithMuscleGroups(), {
+    wrapper: ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    ),
+  });
 }
 
 describe("useExercisesWithMuscleGroups", () => {
