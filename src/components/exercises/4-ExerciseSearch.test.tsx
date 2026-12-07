@@ -57,15 +57,12 @@ describe("ExerciseSearch", () => {
 
     expect(searchExercisesMock).not.toHaveBeenCalled();
 
-    await act(async () => {
-      vi.advanceTimersByTime(1);
-    });
+    vi.advanceTimersByTime(1);
+
     expect(searchExercisesMock).toHaveBeenCalled();
   });
 
   it("shows matching exercises after the debounce", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-
     searchExercisesMock.mockResolvedValue([
       { id: 10, name: "Bench Press", muscleGroups: [1] },
       { id: 11, name: "Bent Over Row", muscleGroups: [2] },
@@ -75,10 +72,6 @@ describe("ExerciseSearch", () => {
 
     fireEvent.click(screen.getByRole("combobox"));
     fireEvent.change(screen.getByTestId("exercise-search-input"), { target: { value: "Ben" } });
-
-    await act(async () => {
-      vi.advanceTimersByTime(301);
-    });
 
     expect(await screen.findByText("Bench Press")).toBeInTheDocument();
     expect(screen.getByText("Bent Over Row")).toBeInTheDocument();

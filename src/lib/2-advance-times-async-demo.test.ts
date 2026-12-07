@@ -29,7 +29,7 @@ describe("demo async", () => {
   it("async", async () => {
     const obj = foo(1000);
 
-    await vi.advanceTimersByTimeAsync(1000);
+    vi.advanceTimersByTime(1000);
 
     expect(obj.status).toBe("complete");
   });
