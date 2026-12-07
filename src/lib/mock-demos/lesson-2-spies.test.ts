@@ -15,7 +15,7 @@ describe("lesson 2 - Spies", () => {
   });
 
   it("Mock calling", () => {
-    const result = moduleState.increment();
+    const result = moduleState.bumpTheValue();
 
     expect(result).toBe(1);
     expect(incrementSpy).toHaveBeenCalled();

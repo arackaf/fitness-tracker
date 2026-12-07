@@ -1,5 +1,8 @@
 export const moduleState = {
   currentValue: 0,
+  bumpTheValue() {
+    return this.increment();
+  },
   increment() {
     return ++this.currentValue;
   },
