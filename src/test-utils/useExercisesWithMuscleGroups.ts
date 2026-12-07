@@ -18,7 +18,7 @@ const exercisesQueryOptions = () =>
     queryFn: () => fetchJson<Exercise[]>("/api/exercises"),
     staleTime: 1000 * 60 * 5,
     gcTime: 1000 * 60 * 5,
-    retry: 1,
+    retry: 0,
   });
 
 const muscleGroupsQueryOptions = () =>
@@ -27,7 +27,7 @@ const muscleGroupsQueryOptions = () =>
     queryFn: () => fetchJson<MuscleGroup[]>("/api/muscle-groups"),
     staleTime: 1000 * 60 * 60 * 24, // 24 hours
     gcTime: 1000 * 60 * 60 * 24, // 24 hours
-    retry: 1,
+    retry: 0,
   });
 
 // Stable reference so the lookup's memo doesn't rebuild every render while loading
