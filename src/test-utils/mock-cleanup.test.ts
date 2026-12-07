@@ -83,3 +83,26 @@ describe("mock cleanup 2", () => {
     expect(mock).toHaveBeenCalled();
   });
 });
+
+describe("Mock clear called between tests automatically", () => {
+  const mock = vi.fn();
+
+  it("test 1", () => {
+    mock.mockReturnValue(42);
+    const val = mock();
+
+    expect(val).toBe(42);
+    expect(mock).toHaveBeenCalled();
+  });
+
+  it("test 1", () => {
+    // Call history is resetted automatically!
+    expect(mock).not.toHaveBeenCalled();
+
+    const val = mock();
+
+    // but NOT mocked return values
+    expect(val).toBe(42);
+    expect(mock).toHaveBeenCalled();
+  });
+});
