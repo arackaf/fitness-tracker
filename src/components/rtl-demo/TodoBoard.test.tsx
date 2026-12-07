@@ -25,8 +25,8 @@ describe("TodoBoard", () => {
   it("Renders the header", async () => {
     await renderWithRouter();
 
-    expect(() => screen.getByText("XXX")).toThrow();
     screen.getByText("RTL Todos");
+    expect(() => screen.getByText("XXX")).toThrow();
     expect(screen.getByText("RTL Todos")).toBeTruthy();
     expect(screen.getByText("RTL Todos")).toBeInTheDocument();
   });
@@ -36,8 +36,9 @@ describe("TodoBoard", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "New Todo" }));
 
-    // expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
-    // expect(within(screen.getByRole("dialog")).getByRole("button", { name: "Save" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+    expect(within(screen.getByRole("dialog")).getByRole("button", { name: "Save" })).toBeDisabled();
+
     const dialog = screen.getByRole("dialog");
     expect(within(dialog).getByRole("button", { name: "Save" })).toBeDisabled();
   });
