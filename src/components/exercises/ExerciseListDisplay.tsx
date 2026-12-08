@@ -14,6 +14,7 @@ import {
   exercisesQueryOptions,
   type CreateExerciseServerInput,
 } from "@/server-functions/exercises";
+import { useHydrated } from "@tanstack/react-router";
 
 type ExerciseListDisplayItem = {
   id: number;
@@ -36,6 +37,7 @@ export const ExerciseListDisplay: FC<ExerciseListDisplayProps> = props => {
   const muscleGroupLookup = useMuscleGroupLookup(muscleGroups);
   const queryClient = useQueryClient();
   const [editingExercise, setEditingExercise] = useState<ExerciseListDisplayItem | null>(null);
+  const hydrated = useHydrated();
 
   return (
     <>
@@ -67,6 +69,7 @@ export const ExerciseListDisplay: FC<ExerciseListDisplayProps> = props => {
                 className="ml-auto cursor-pointer text-muted-foreground hover:text-foreground"
                 onClick={() => setEditingExercise(exercise)}
                 aria-label={`Edit ${exercise.name ?? "exercise"}`}
+                disabled={!hydrated}
               >
                 <Pencil className="size-4" />
               </Button>

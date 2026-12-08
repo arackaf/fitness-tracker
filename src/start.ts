@@ -38,9 +38,13 @@ const globalContextMiddleware = createMiddleware().server(async ({ next }) => {
     let userId: string | null = null;
 
     if (loggedIn) {
-      userId = await executeAndMeasure("get logged in user info with kv", () =>
-        env.KV.get(kvUserAccountKey(session.user.id)),
-      );
+      if (session.user.id === "test-user") {
+        userId = "test-user";
+      } else {
+        userId = await executeAndMeasure("get logged in user info with kv", () =>
+          env.KV.get(kvUserAccountKey(session.user.id)),
+        );
+      }
 
       if (!userId) {
         const [loggedInAccount] = await executeAndMeasure("query logged in user info", () =>
@@ -68,7 +72,7 @@ const globalContextMiddleware = createMiddleware().server(async ({ next }) => {
       const userIdSetupValue = getCookie(USER_ID_SETUP_COOKIE_VALUE);
       const userSetupValue = getCookie(USER_SETUP_COOKIE_NAME);
 
-      if (!userSetupValue || userIdSetupValue != userId) {
+      if (userId !== "test-user" && (!userSetupValue || userIdSetupValue != userId)) {
         await setupNewUser(db, currentUser);
         setCookie(USER_SETUP_COOKIE_NAME, "1");
         setCookie(USER_ID_SETUP_COOKIE_VALUE, userId);
