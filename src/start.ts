@@ -19,22 +19,11 @@ const globalContextMiddleware = createMiddleware().server(async ({ next }) => {
     });
 
     const db = getDb(pool);
+
+    // start a db command as soon as humanly possible
+    db.select().from(exercises).limit(1);
+
     const auth = createAuth(pool);
-
-    let tempStart = performance.now();
-    await db.select().from(exercises).limit(1);
-    let tempEnd = performance.now();
-    console.log(`temp 1 perf ${tempEnd - tempStart}ms`);
-
-    tempStart = performance.now();
-    await db.select().from(exercises).limit(1);
-    tempEnd = performance.now();
-    console.log(`temp 2 perf ${tempEnd - tempStart}ms`);
-
-    tempStart = performance.now();
-    await db.select().from(exercises).limit(1);
-    tempEnd = performance.now();
-    console.log(`temp 3 perf ${tempEnd - tempStart}ms`);
 
     const start = performance.now();
 
