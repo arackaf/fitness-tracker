@@ -1,10 +1,10 @@
-import { useState } from "react";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, useHydrated } from "@tanstack/react-router";
-
+import { createFileRoute } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { EditExercise } from "@/components/exercises/EditExercise";
+import { ExerciseFilters } from "@/components/exercises/ExerciseFilters";
 import { SuspensePageLayout } from "@/components/layout/SuspensePageLayout";
 import { ExerciseListDisplay } from "@/components/exercises/ExerciseListDisplay";
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,6 @@ import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import type { MuscleGroup } from "@/data/types";
 import { createExerciseServerFn, exercisesQueryOptions } from "@/server-functions/exercises";
 import { muscleGroupsQueryOptions } from "@/server-functions/muscle-groups";
-import { fullExercisesQueryOptions } from "@/server-functions/full-exercises";
 
 export const Route = createFileRoute("/app/admin/exercises")({
   loader: ({ context }) => {
@@ -23,7 +22,6 @@ export const Route = createFileRoute("/app/admin/exercises")({
 });
 
 function RouteComponent() {
-  useSuspenseQuery(exercisesQueryOptions());
   const { data: muscleGroups } = useSuspenseQuery(muscleGroupsQueryOptions());
 
   return (
@@ -36,8 +34,37 @@ function RouteComponent() {
 function RouteContent() {
   const { data: exercises } = useSuspenseQuery(exercisesQueryOptions());
   const { data: muscleGroups } = useSuspenseQuery(muscleGroupsQueryOptions());
+  const [selectedMuscleGroups, setSelectedMuscleGroups] = useState<number[]>([]);
 
-  return <ExerciseListDisplay exercises={exercises} muscleGroups={muscleGroups} />;
+  const filteredExercises = useMemo(() => {
+    if (!selectedMuscleGroups.length) {
+      return exercises;
+    }
+
+    return exercises.filter(exercise => exercise.muscleGroups?.some(group => selectedMuscleGroups.includes(group)));
+  }, [exercises, selectedMuscleGroups]);
+
+  const toggleMuscleGroup = (muscleGroup: MuscleGroup, checked: boolean) => {
+    setSelectedMuscleGroups(current =>
+      checked
+        ? current.includes(muscleGroup.id)
+          ? current
+          : [...current, muscleGroup.id]
+        : current.filter(group => group !== muscleGroup.id),
+    );
+  };
+
+  return (
+    <>
+      <ExerciseFilters
+        muscleGroups={muscleGroups}
+        selectedMuscleGroups={selectedMuscleGroups}
+        onToggleMuscleGroup={toggleMuscleGroup}
+      />
+
+      <ExerciseListDisplay exercises={filteredExercises} muscleGroups={muscleGroups} />
+    </>
+  );
 }
 
 type CreateExerciseDialogProps = {
@@ -47,12 +74,11 @@ type CreateExerciseDialogProps = {
 const CreateExerciseDialog = ({ muscleGroups }: CreateExerciseDialogProps) => {
   const [open, setOpen] = useState(false);
   const queryClient = useQueryClient();
-  const hydrated = useHydrated();
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button disabled={!hydrated} variant="secondary" className="cursor-pointer">
+        <Button variant="secondary" className="cursor-pointer">
           Create Exercise
         </Button>
       </DialogTrigger>
