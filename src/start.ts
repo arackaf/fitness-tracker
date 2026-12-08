@@ -1,6 +1,6 @@
 import { createCsrfMiddleware, createMiddleware, createStart } from "@tanstack/react-start";
 import { deleteCookie, getCookie, getRequestHeaders, setCookie } from "@tanstack/react-start/server";
-import { env } from "cloudflare:workers";
+import { env, waitUntil } from "cloudflare:workers";
 import { Pool } from "pg";
 import type { ContextUser } from "./types";
 import { account, exercises } from "@/drizzle/schema";
@@ -11,6 +11,8 @@ import { setupNewUser } from "./data/new-user-setup";
 
 const USER_SETUP_COOKIE_NAME = "usr-setup";
 const USER_ID_SETUP_COOKIE_VALUE = "usr-id";
+
+const kvUserAccountKey = (userId: string) => `user-account-loookup-${userId}`;
 
 const globalContextMiddleware = createMiddleware().server(async ({ next }) => {
   try {
@@ -36,7 +38,9 @@ const globalContextMiddleware = createMiddleware().server(async ({ next }) => {
     let userId: string | null = null;
 
     if (loggedIn) {
-      userId = await executeAndMeasure("get logged in user info with kv", () => env.KV.get(`user-${session.user.id}`));
+      userId = await executeAndMeasure("get logged in user info with kv", () =>
+        env.KV.get(kvUserAccountKey(session.user.id)),
+      );
 
       if (!userId) {
         const [loggedInAccount] = await executeAndMeasure("query logged in user info", () =>
@@ -45,8 +49,10 @@ const globalContextMiddleware = createMiddleware().server(async ({ next }) => {
 
         userId = loggedInAccount.accountId;
 
-        await executeAndMeasure("put logged in user info with kv", () =>
-          env.KV.put(`user-${session.user.id}`, loggedInAccount.accountId, { expirationTtl: 60 }),
+        waitUntil(
+          executeAndMeasure("put logged in user info with kv", () =>
+            env.KV.put(kvUserAccountKey(session.user.id), loggedInAccount.accountId),
+          ),
         );
       }
       if (!userId) {
