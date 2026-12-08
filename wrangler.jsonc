@@ -10,6 +10,12 @@
       "id": "dd0103f82a11410b91c8fb5752050a21",
     },
   ],
+  "kv_namespaces": [
+    {
+      "binding": "KV",
+      "id": "0cf21c52077e450486cabfc9c7d83326",
+    },
+  ],
   "durable_objects": {
     "bindings": [
       {
