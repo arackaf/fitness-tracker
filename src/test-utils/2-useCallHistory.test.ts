@@ -18,13 +18,18 @@ describe("useCallHistory", () => {
 
   it("counts the initial value once", () => {
     // todo
+    // expect(result.current).toEqual({ a: 1 });
   });
 
   it("does not bump the count when re-rendered with the same value", () => {
     // todo
+    // expect(result.current).toEqual({ a: 1 });
   });
 
   it("adds a new value with a count of 1", () => {
     // todo
+    //
+    // expect(result.current).toEqual({ a: 2, b: 1 });
+    //
   });
 });
