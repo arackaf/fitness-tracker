@@ -129,15 +129,6 @@ export const ExerciseSearch: FC<ExerciseSearchProps> = props => {
               data-testid="exercise-search-input"
               value={inputValue}
               onValueChange={setInputValue}
-              onKeyDown={e => {
-                const trimmed = inputValue.trim();
-                // Search immediately on Enter if the debounced search hasn't caught up yet;
-                // otherwise let cmdk select the highlighted item.
-                if (e.key === "Enter" && trimmed !== searchTerm) {
-                  e.preventDefault();
-                  setSearchTerm(trimmed);
-                }
-              }}
             />
             <CommandList>
               {groupedOptions.length === 0 && (
