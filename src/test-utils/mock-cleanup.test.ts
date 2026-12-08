@@ -21,7 +21,7 @@ describe("mock cleanup", () => {
     expect(mock).toHaveBeenCalled();
   });
 
-  it("mockClear resets calls but keeps the implementation", () => {
+  it("mockReset resets calls but keeps the implementation", () => {
     const mock = vi.fn(() => 99);
     mock.mockImplementation(() => 42);
 
