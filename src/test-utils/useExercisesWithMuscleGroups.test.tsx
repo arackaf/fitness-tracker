@@ -1,6 +1,4 @@
-// @vitest-environment jsdom
-
-import { createElement, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderHook, waitFor } from "@testing-library/react";
 
@@ -16,8 +14,9 @@ const server = setupMsw(exercisesHandler, muscleGroupsHandler);
 
 function renderUseExercisesWithMuscleGroups() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const wrapper = ({ children }: { children: ReactNode }) =>
-    createElement(QueryClientProvider, { client: queryClient }, children);
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+  );
   return { ...renderHook(() => useExercisesWithMuscleGroups(), { wrapper }), queryClient };
 }
 
