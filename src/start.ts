@@ -40,7 +40,9 @@ const globalContextMiddleware = createMiddleware().server(async ({ next }) => {
         env.KV.get(`user-${session.user.id}`),
       );
 
-      if (!loggedInAccountKv) {
+      if (loggedInAccountKv) {
+        userId = loggedInAccountKv;
+      } else {
         const [loggedInAccount] = await executeAndMeasure("query logged in user info", () =>
           db.select().from(account).where(eq(account.userId, session.user.id)),
         );
