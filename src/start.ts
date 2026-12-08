@@ -88,8 +88,14 @@ const globalContextMiddleware = createMiddleware().server(async ({ next }) => {
 });
 
 async function executeAndMeasure<T>(name: string, fn: () => Promise<T>) {
+  let result: T | undefined;
   const start = performance.now();
-  const result = await fn();
+  try {
+    result = await fn();
+  } catch (error: any) {
+    console.log({ msg: `Error in executeAndMeasure ${name}`, error: error.toString() });
+    throw error;
+  }
   const end = performance.now();
 
   console.log(`${name} took ${end - start}ms`);
