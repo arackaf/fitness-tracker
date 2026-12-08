@@ -25,43 +25,29 @@ const globalContextMiddleware = createMiddleware().server(async ({ next }) => {
 
     const auth = createAuth(pool);
 
-    const start = performance.now();
-
-    const session = await auth.api.getSession({
-      headers: getRequestHeaders(),
-    });
-
-    const end = performance.now();
-    console.log(`getSession took ${end - start}ms`);
+    const session = await executeAndMeasure("get session", () =>
+      auth.api.getSession({
+        headers: getRequestHeaders(),
+      }),
+    );
 
     const loggedIn = !!session;
     let currentUser: ContextUser | null = null;
     let userId: string | null = null;
 
     if (loggedIn) {
-      let startKv = performance.now();
-
-      const loggedInAccountKv = await env.KV.get(`user-${session.user.id}`);
-
-      let endKv = performance.now();
-      console.log(`get logged in user info with kv ${endKv - startKv}ms`);
+      const loggedInAccountKv = await executeAndMeasure("get logged in user info with kv", () =>
+        env.KV.get(`user-${session.user.id}`),
+      );
 
       if (!loggedInAccountKv) {
-        const start = performance.now();
+        const [loggedInAccount] = await executeAndMeasure("query logged in user info", () =>
+          db.select().from(account).where(eq(account.userId, session.user.id)),
+        );
 
-        const [loggedInAccount] = await db.select().from(account).where(eq(account.userId, session.user.id));
-        userId = loggedInAccount.accountId;
-
-        const end = performance.now();
-        console.log(`get logged in user info ${end - start}ms`);
-
-        startKv = performance.now();
-
-        await env.KV.put(`user-${session.user.id}`, loggedInAccount.accountId, { expirationTtl: 30 });
-
-        endKv = performance.now();
-
-        console.log(`put logged in user info with kv ${endKv - startKv}ms`);
+        executeAndMeasure("put logged in user info with kv", () =>
+          env.KV.put(`user-${session.user.id}`, loggedInAccount.accountId, { expirationTtl: 30 }),
+        );
       }
       if (!userId) {
         throw "Unable to resolve userId";
@@ -100,6 +86,16 @@ const globalContextMiddleware = createMiddleware().server(async ({ next }) => {
     throw error;
   }
 });
+
+async function executeAndMeasure<T>(name: string, fn: () => Promise<T>) {
+  const start = performance.now();
+  const result = await fn();
+  const end = performance.now();
+
+  console.log(`${name} took ${end - start}ms`);
+
+  return result;
+}
 
 const csrfMiddleware = createCsrfMiddleware({
   filter: ctx => ctx.handlerType === "serverFn",
