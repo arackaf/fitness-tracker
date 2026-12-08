@@ -36,16 +36,14 @@ const globalContextMiddleware = createMiddleware().server(async ({ next }) => {
     let userId: string | null = null;
 
     if (loggedIn) {
-      const loggedInAccountKv = await executeAndMeasure("get logged in user info with kv", () =>
-        env.KV.get(`user-${session.user.id}`),
-      );
+      userId = await executeAndMeasure("get logged in user info with kv", () => env.KV.get(`user-${session.user.id}`));
 
-      if (loggedInAccountKv) {
-        userId = loggedInAccountKv;
-      } else {
+      if (!userId) {
         const [loggedInAccount] = await executeAndMeasure("query logged in user info", () =>
           db.select().from(account).where(eq(account.userId, session.user.id)),
         );
+
+        userId = loggedInAccount.accountId;
 
         executeAndMeasure("put logged in user info with kv", () =>
           env.KV.put(`user-${session.user.id}`, loggedInAccount.accountId, { expirationTtl: 30 }),
