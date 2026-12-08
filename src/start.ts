@@ -39,13 +39,33 @@ const globalContextMiddleware = createMiddleware().server(async ({ next }) => {
     let userId: string | null = null;
 
     if (loggedIn) {
-      const start = performance.now();
+      let startKv = performance.now();
 
-      const [loggedInAccount] = await db.select().from(account).where(eq(account.userId, session.user.id));
-      userId = loggedInAccount.accountId;
+      const loggedInAccountKv = await env.KV.get(`user-${session.user.id}`);
 
-      const end = performance.now();
-      console.log(`get logged in user info ${end - start}ms`);
+      let endKv = performance.now();
+      console.log(`get logged in user info with kv ${endKv - startKv}ms`);
+
+      if (!loggedInAccountKv) {
+        const start = performance.now();
+
+        const [loggedInAccount] = await db.select().from(account).where(eq(account.userId, session.user.id));
+        userId = loggedInAccount.accountId;
+
+        const end = performance.now();
+        console.log(`get logged in user info ${end - start}ms`);
+
+        startKv = performance.now();
+
+        await env.KV.put(`user-${session.user.id}`, loggedInAccount.accountId, { expirationTtl: 30 });
+
+        endKv = performance.now();
+
+        console.log(`put logged in user info with kv ${endKv - startKv}ms`);
+      }
+      if (!userId) {
+        throw "Unable to resolve userId";
+      }
 
       currentUser = {
         id: userId,
