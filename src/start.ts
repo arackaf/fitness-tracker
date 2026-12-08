@@ -45,7 +45,7 @@ const globalContextMiddleware = createMiddleware().server(async ({ next }) => {
 
         userId = loggedInAccount.accountId;
 
-        executeAndMeasure("put logged in user info with kv", () =>
+        await executeAndMeasure("put logged in user info with kv", () =>
           env.KV.put(`user-${session.user.id}`, loggedInAccount.accountId, { expirationTtl: 30 }),
         );
       }
