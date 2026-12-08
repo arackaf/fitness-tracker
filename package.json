@@ -11,7 +11,6 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test-watch": "vitest",
-    "test-e2e-pre": "playwright test",
     "test-e2e": "node e2e/run-playwright.ts",
     "format": "npx prettier --write \"src/**/*.{ts,tsx}\"",
     "pg": "docker container run -e POSTGRES_USER=docker -e POSTGRES_PASSWORD=docker -p 5432:5432 -v ~/Documents/pg-data-fitness:/var/lib/postgresql postgres:18.2-alpine3.23",
