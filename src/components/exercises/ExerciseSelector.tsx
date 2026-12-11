@@ -87,7 +87,7 @@ export function ExerciseSelector({
         aria-hidden="true"
       />
       <Popover open={isOpen} onOpenChange={setIsOpen}>
-        <PopoverTrigger asChild>
+        <PopoverTrigger>
           <Button
             type="button"
             variant="outline"

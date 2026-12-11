@@ -34,11 +34,11 @@ function RouteComponent() {
       title="Workout Templates"
       headerChildren={
         <div className="flex gap-2">
-          <Button asChild variant="secondary">
+          <Button variant="secondary">
             <Link to="/app/admin/workout-templates/create">Create</Link>
           </Button>
           {isAdmin ? (
-            <Button asChild variant="secondary">
+            <Button variant="secondary">
               <span>
                 <Link to="/app/admin/workout-templates/ai">Create with AI</Link>
                 <AIIcon />

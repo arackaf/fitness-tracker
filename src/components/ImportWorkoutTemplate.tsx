@@ -37,7 +37,7 @@ export const ImportWorkoutTemplate: FC<ImportWorkoutTemplateProps> = props => {
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogTrigger asChild>
+      <DialogTrigger>
         <Button variant="secondary">Import template</Button>
       </DialogTrigger>
       <DialogContent>

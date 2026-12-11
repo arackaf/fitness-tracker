@@ -143,7 +143,7 @@ function RouteContent() {
         </Button>
         {workoutTemplate.id != null ? (
           <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-            <AlertDialogTrigger asChild>
+            <AlertDialogTrigger>
               <Button type="button" className="ml-auto" variant="destructive" disabled={isSaving || isDeleting}>
                 Delete workout template
               </Button>
