@@ -37,9 +37,7 @@ export const updateExercise = async (db: DB, input: UpdateExerciseInput): Promis
   const [duplicate] = await db
     .select({ id: exercisesTable.id })
     .from(exercisesTable)
-    .where(
-      and(eq(exercisesTable.userId, input.userId), eq(exercisesTable.name, name), ne(exercisesTable.id, input.id)),
-    )
+    .where(and(eq(exercisesTable.userId, input.userId), eq(exercisesTable.name, name), ne(exercisesTable.id, input.id)))
     .limit(1);
 
   if (duplicate) {

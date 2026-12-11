@@ -85,4 +85,9 @@ export const updateBodyCompositionMeasurement = createServerFn({
     await updateBodyCompositionMeasurementData(context.db, data, userId);
   });
 
-export { bodyCompositionMetricsQueryOptions, bodyCompositionMetricByIdQueryOptions, bodyCompositionMeasurementsQueryOptions, bodyCompositionMeasurementByIdQueryOptions } from "./body-composition-query-options";
+export {
+  bodyCompositionMetricsQueryOptions,
+  bodyCompositionMetricByIdQueryOptions,
+  bodyCompositionMeasurementsQueryOptions,
+  bodyCompositionMeasurementByIdQueryOptions,
+} from "./body-composition-query-options";
