@@ -21,7 +21,7 @@ export const DisplayWorkout: FC<DisplayWorkoutProps> = ({ workout, exerciseNameB
           <p className="text-sm text-muted-foreground">{workout.workoutDate?.toLocaleDateString()}</p>
         </div>
         {workout.id != null ? (
-          <Button variant="outline" size="sm" asChild>
+          <Button variant="outline" size="sm">
             <Link to="/app/workouts/edit/$id" params={{ id: String(workout.id) }}>
               Edit
             </Link>

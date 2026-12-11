@@ -78,7 +78,7 @@ const CreateExerciseDialog = ({ muscleGroups }: CreateExerciseDialogProps) => {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
+      <DialogTrigger>
         <Button disabled={!hydrated} variant="secondary" className="cursor-pointer">
           Create Exercise
         </Button>

@@ -25,7 +25,7 @@ export const DisplayWorkoutTemplate: FC<DisplayWorkoutTemplateProps> = ({
           <h3 className="text-lg font-semibold">{workoutTemplate.name}</h3>
         </div>
         {workoutTemplate.id != null ? (
-          <Button variant="outline" size="sm" asChild>
+          <Button variant="outline" size="sm">
             <Link to="/app/admin/workout-templates/edit/$id" params={{ id: String(workoutTemplate.id) }}>
               Edit
             </Link>

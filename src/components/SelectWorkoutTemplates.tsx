@@ -33,7 +33,7 @@ export const SelectWorkoutTemplates: FC<SelectWorkoutTemplatesProps> = props => 
   return (
     <>
       <Popover open={isComboboxOpen} onOpenChange={setIsComboboxOpen}>
-        <PopoverTrigger asChild>
+        <PopoverTrigger>
           <Button
             type="button"
             variant="outline"
