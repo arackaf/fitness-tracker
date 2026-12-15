@@ -77,7 +77,7 @@ const globalContextMiddleware = createMiddleware().server(async ({ next }) => {
       const userIdSetupValue = getCookie(USER_ID_SETUP_COOKIE_VALUE);
       const userSetupValue = getCookie(USER_SETUP_COOKIE_NAME);
 
-      if (userId !== "test-user" && (!userSetupValue || userIdSetupValue != userId)) {
+      if (!userSetupValue || userIdSetupValue != userId) {
         await setupNewUser(db, currentUser);
         setCookie(USER_SETUP_COOKIE_NAME, "1");
         setCookie(USER_ID_SETUP_COOKIE_VALUE, userId);
