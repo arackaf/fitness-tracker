@@ -38,6 +38,7 @@ const globalContextMiddleware = createMiddleware().server(async ({ next }) => {
     let userId: string | null = null;
 
     if (env.IS_PREVIEW) {
+      // cloudflare feature branch preview
       userId = "test-user";
     } else if (loggedIn) {
       if (session.user.id === "test-user") {
