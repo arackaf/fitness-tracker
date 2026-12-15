@@ -45,5 +45,27 @@
     "vars": {
       "IS_PREVIEW": "true",
     },
+    "hyperdrive": [
+      {
+        "binding": "HYPERDRIVE",
+        "id": "dd0103f82a11410b91c8fb5752050a21",
+      },
+    ],
+    "kv_namespaces": [
+      {
+        "binding": "KV",
+        "id": "0cf21c52077e450486cabfc9c7d83326",
+      },
+    ],
+    "unsafe": {
+      "bindings": [
+        {
+          "name": "WorkoutTemplateAIGenerationDO",
+          "type": "durable_object_namespace",
+          "class_name": "WorkoutTemplateAIGenerationDO",
+          "namespace_id": "0326b235fd8e493ca84d6a2982f78cc1",
+        },
+      ],
+    },
   },
 }
