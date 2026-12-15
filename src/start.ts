@@ -16,6 +16,7 @@ const kvUserAccountKey = (userId: string) => `user-account-loookup-${userId}`;
 
 const globalContextMiddleware = createMiddleware().server(async ({ next }) => {
   try {
+    console.log("AAA");
     const pool = new Pool({
       connectionString: env.HYPERDRIVE.connectionString,
     });
