@@ -37,8 +37,6 @@ const globalContextMiddleware = createMiddleware().server(async ({ next }) => {
     let currentUser: ContextUser | null = null;
     let userId: string | null = null;
 
-    console.log("preview testing");
-
     if (env.IS_PREVIEW) {
       // cloudflare feature branch preview
       userId = "test-user";
