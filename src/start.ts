@@ -8,6 +8,7 @@ import { eq } from "drizzle-orm";
 import { getDb } from "./data/db";
 import { createAuth } from "./lib/auth";
 import { setupNewUser } from "./data/new-user-setup";
+import { PREVIEW_USER_ID, previewUser } from "./lib/preview-utils";
 
 const USER_SETUP_COOKIE_NAME = "usr-setup";
 const USER_ID_SETUP_COOKIE_VALUE = "usr-id";
@@ -39,10 +40,11 @@ const globalContextMiddleware = createMiddleware().server(async ({ next }) => {
 
     if (env.IS_PREVIEW) {
       // cloudflare feature branch preview
-      userId = "test-user";
+      userId = PREVIEW_USER_ID;
+      await setupNewUser(db, previewUser);
     } else if (loggedIn) {
-      if (session.user.id === "test-user") {
-        userId = "test-user";
+      if (session.user.id === PREVIEW_USER_ID) {
+        userId = PREVIEW_USER_ID;
       } else {
         userId = await executeAndMeasure("get logged in user info with kv", () =>
           env.KV.get(kvUserAccountKey(session.user.id), { cacheTtl: 60 * 60 * 24 * 30 }),
