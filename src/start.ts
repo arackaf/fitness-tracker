@@ -17,6 +17,10 @@ const USER_ID_SETUP_COOKIE_VALUE = "usr-id";
 const kvUserAccountKey = (userId: string) => `user-account-loookup-${userId}`;
 
 const globalContextMiddleware = createMiddleware().server(async ({ next }) => {
+  console.log("PREVIEW BRANCH");
+  console.log("PREVIEW BRANCH");
+  console.log("PREVIEW BRANCH");
+  console.log("PREVIEW BRANCH");
   try {
     const pool = new Pool({
       connectionString: env.HYPERDRIVE.connectionString,
