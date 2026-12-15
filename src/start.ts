@@ -47,13 +47,9 @@ const globalContextMiddleware = createMiddleware().server(async ({ next }) => {
       // playwright tests - don't set up seed data
       userId = TEST_USER_ID;
     } else if (loggedIn) {
-      if (session.user.id === PREVIEW_USER_ID) {
-        userId = PREVIEW_USER_ID;
-      } else {
-        userId = await executeAndMeasure("get logged in user info with kv", () =>
-          env.KV.get(kvUserAccountKey(session.user.id), { cacheTtl: 60 * 60 * 24 * 30 }),
-        );
-      }
+      userId = await executeAndMeasure("get logged in user info with kv", () =>
+        env.KV.get(kvUserAccountKey(session.user.id), { cacheTtl: 60 * 60 * 24 * 30 }),
+      );
 
       if (!userId) {
         const [loggedInAccount] = await executeAndMeasure("query logged in user info", () =>
