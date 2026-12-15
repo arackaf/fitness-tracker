@@ -1,9 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 
+import { env } from "cloudflare:workers";
+
 export const getLoginStateServerFn = createServerFn({ method: "POST" }).handler(async ({ context }) => {
   return {
     isAdmin: context.userId === "106394015208813116232",
-    loggedIn: context.loggedIn,
+    loggedIn: env.IS_PREVIEW || context.loggedIn,
   };
 });
 

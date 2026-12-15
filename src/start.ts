@@ -8,6 +8,8 @@ import { eq } from "drizzle-orm";
 import { getDb } from "./data/db";
 import { createAuth } from "./lib/auth";
 import { setupNewUser } from "./data/new-user-setup";
+import { PREVIEW_USER_ID, previewUser } from "./lib/preview-utils";
+import { TEST_USER_ID } from "../e2e/fixtures/auth";
 
 const USER_SETUP_COOKIE_NAME = "usr-setup";
 const USER_ID_SETUP_COOKIE_VALUE = "usr-id";
@@ -37,14 +39,17 @@ const globalContextMiddleware = createMiddleware().server(async ({ next }) => {
     let currentUser: ContextUser | null = null;
     let userId: string | null = null;
 
-    if (loggedIn) {
-      if (session.user.id === "test-user") {
-        userId = "test-user";
-      } else {
-        userId = await executeAndMeasure("get logged in user info with kv", () =>
-          env.KV.get(kvUserAccountKey(session.user.id), { cacheTtl: 60 * 60 * 24 * 30 }),
-        );
-      }
+    if (env.IS_PREVIEW) {
+      // cloudflare feature branch preview
+      userId = PREVIEW_USER_ID;
+      await setupNewUser(db, previewUser);
+    } else if (userId === TEST_USER_ID) {
+      // playwright tests - don't set up seed data
+      userId = TEST_USER_ID;
+    } else if (loggedIn) {
+      userId = await executeAndMeasure("get logged in user info with kv", () =>
+        env.KV.get(kvUserAccountKey(session.user.id), { cacheTtl: 60 * 60 * 24 * 30 }),
+      );
 
       if (!userId) {
         const [loggedInAccount] = await executeAndMeasure("query logged in user info", () =>
@@ -74,7 +79,7 @@ const globalContextMiddleware = createMiddleware().server(async ({ next }) => {
       const userIdSetupValue = getCookie(USER_ID_SETUP_COOKIE_VALUE);
       const userSetupValue = getCookie(USER_SETUP_COOKIE_NAME);
 
-      if (userId !== "test-user" && (!userSetupValue || userIdSetupValue != userId)) {
+      if (!userSetupValue || userIdSetupValue != userId) {
         await setupNewUser(db, currentUser);
         setCookie(USER_SETUP_COOKIE_NAME, "1");
         setCookie(USER_ID_SETUP_COOKIE_VALUE, userId);
