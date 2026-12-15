@@ -178,7 +178,7 @@ export const WorkoutTemplateSegmentExercise: FC<WorkoutTemplateSegmentExercisePr
                             children={durationUnitField => (
                               <Select
                                 value={durationUnitField.state.value ?? undefined}
-                                onValueChange={(value: DurationUnit) => {
+                                onValueChange={(value: DurationUnit | null) => {
                                   durationUnitField.handleChange(value);
                                 }}
                               >

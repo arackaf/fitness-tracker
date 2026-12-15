@@ -42,7 +42,7 @@ const globalContextMiddleware = createMiddleware().server(async ({ next }) => {
         userId = "test-user";
       } else {
         userId = await executeAndMeasure("get logged in user info with kv", () =>
-          env.KV.get(kvUserAccountKey(session.user.id)),
+          env.KV.get(kvUserAccountKey(session.user.id), { cacheTtl: 60 * 60 * 24 * 30 }),
         );
       }
 
@@ -55,7 +55,9 @@ const globalContextMiddleware = createMiddleware().server(async ({ next }) => {
 
         waitUntil(
           executeAndMeasure("put logged in user info with kv", () =>
-            env.KV.put(kvUserAccountKey(session.user.id), loggedInAccount.accountId),
+            env.KV.put(kvUserAccountKey(session.user.id), loggedInAccount.accountId, {
+              expirationTtl: 60 * 60 * 24 * 30,
+            }).catch(() => {}),
           ),
         );
       }

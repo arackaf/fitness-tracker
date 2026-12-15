@@ -61,4 +61,9 @@ export const deleteWorkoutTemplate = createServerFn({ method: "POST" })
     await deleteWorkoutTemplateData(context.db, data.id, userId);
   });
 
-export { WORKOUT_TEMPLATES_KEY_ROOT, workoutTemplatesQueryOptions, allWorkoutTemplatesQueryOptions, workoutTemplateByIdQueryOptions } from "./workout-templates-query-options";
+export {
+  WORKOUT_TEMPLATES_KEY_ROOT,
+  workoutTemplatesQueryOptions,
+  allWorkoutTemplatesQueryOptions,
+  workoutTemplateByIdQueryOptions,
+} from "./workout-templates-query-options";

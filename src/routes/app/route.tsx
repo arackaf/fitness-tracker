@@ -112,7 +112,7 @@ function RouteComponent() {
         </nav>
         <div className="mx-auto w-full max-w-4xl px-0 md:hidden">
           <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
-            <SheetTrigger asChild>
+            <SheetTrigger>
               <Button variant="outline" size="icon" aria-label="Open navigation menu">
                 <Menu className="size-5" aria-hidden="true" />
               </Button>
