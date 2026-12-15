@@ -1,5 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
+  "preview_urls": true,
   "name": "fitness-tracker",
   "compatibility_date": "2025-09-02",
   "compatibility_flags": ["nodejs_compat"],
