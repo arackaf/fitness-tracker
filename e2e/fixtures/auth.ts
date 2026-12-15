@@ -6,7 +6,7 @@ import { Pool } from "pg";
 // The app's auth lives in the Cloudflare worker, so Playwright (in Node) builds its own better-auth
 // instance against the same database and secret. Sessions it creates are real sessions the dev
 // server accepts. Both values come from the environment (set by e2e/run-playwright.ts).
-export const TEST_USER_ID = "test-user";
+export const TEST_USER_ID = "playwright-test-user";
 
 export function createTestAuth(pool: Pool) {
   return betterAuth({
