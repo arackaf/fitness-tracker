@@ -39,7 +39,7 @@
     "region": "aws:us-east-1",
   },
   "vars": {
-    "IS_PREVIEW": "false",
+    "IS_PREVIEW": null,
   },
   "previews": {
     "vars": {

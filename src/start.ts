@@ -9,7 +9,7 @@ import { getDb } from "./data/db";
 import { createAuth } from "./lib/auth";
 import { setupNewUser } from "./data/new-user-setup";
 import { PREVIEW_USER_ID, previewUser } from "./lib/preview-utils";
-import { TEST_USER_ID } from "../e2e/fixtures/auth";
+import { TEST_USER_ID } from "./lib/test-utils/playwright-utils";
 
 const USER_SETUP_COOKIE_NAME = "usr-setup";
 const USER_ID_SETUP_COOKIE_VALUE = "usr-id";
