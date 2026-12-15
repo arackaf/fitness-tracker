@@ -37,6 +37,9 @@
   "placement": {
     "region": "aws:us-east-1",
   },
+  "vars": {
+    "IS_PREVIEW": "false",
+  },
   "previews": {
     "vars": {
       "IS_PREVIEW": "true",

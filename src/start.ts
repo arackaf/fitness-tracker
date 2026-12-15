@@ -37,7 +37,9 @@ const globalContextMiddleware = createMiddleware().server(async ({ next }) => {
     let currentUser: ContextUser | null = null;
     let userId: string | null = null;
 
-    if (loggedIn) {
+    if (env.IS_PREVIEW) {
+      userId = "test-user";
+    } else if (loggedIn) {
       if (session.user.id === "test-user") {
         userId = "test-user";
       } else {
