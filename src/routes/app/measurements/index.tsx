@@ -23,7 +23,7 @@ function RouteComponent() {
     <SuspensePageLayout
       title="Body Composition Measurements"
       headerChildren={
-        <Button asChild variant="secondary">
+        <Button variant="secondary">
           <Link to="/app/log-measurement">Log measurement</Link>
         </Button>
       }

@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "@fontsource-variable/inter";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -58,6 +59,8 @@ code {
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --font-heading: var(--font-sans);
+  --font-sans: "Inter Variable", sans-serif;
 }
 
 :root {
@@ -138,9 +141,7 @@ code {
   body {
     @apply bg-background text-foreground;
   }
-}
-
-/* for shadcn checkbox, keep the normal border color even when checked */
-button[data-slot="checkbox"] {
-  border-color: var(--input) !important;
+  html {
+    @apply font-sans;
+  }
 }

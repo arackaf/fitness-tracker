@@ -45,7 +45,7 @@ export function DateTimePicker({
 
   return (
     <Popover>
-      <PopoverTrigger asChild>
+      <PopoverTrigger>
         <Button
           type="button"
           variant="outline"
