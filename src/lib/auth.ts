@@ -1,7 +1,8 @@
+import { Pool } from "pg";
 import { betterAuth } from "better-auth";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
-import { Pool } from "pg";
 import { env } from "cloudflare:workers";
+
 import { getRequest } from "@tanstack/react-start/server";
 
 export function createAuth(pool: Pool) {
